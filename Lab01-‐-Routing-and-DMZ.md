@@ -59,16 +59,16 @@
     * `su rune`
   * change hostname
     * `sudo hostnamectl set-hostname rw01-rune`
-  * no IP address is set for our ethernet :(
-    * <img width="588" height="70" alt="{45CB5C9E-9D1C-4EE4-AC9D-3D9AF3782A85}" src="https://github.com/user-attachments/assets/43b1b946-9905-437d-b2fa-bb684236d566" />
-  * tried fixing with netplan
-    * `sudo nano /etc/netplan/00-installer-config.yaml`
-    * <img width="487" height="347" alt="{2ECA280D-BEBF-4A6B-A0B3-90D4A39945BD}" src="https://github.com/user-attachments/assets/aa164b90-5724-4ab2-a47a-c2a33104306a" />
-    * `sudo chmod 600 /etc/netplan/*.yaml`
-    * `sudo netplan apply`
-    * `sudo apt install net-tools` (erm... did not work... even with `sudo apt-get update` or `--fix-missing`
+  * edit wired connection
+    * `nmtui`
+      * edit wired connection
+      * IP: 10.0.17.27/24
+      * default gateway/DNS: 10.0.17.2
+        * <img width="582" height="56" alt="image" src="https://github.com/user-attachments/assets/fc829a8e-d598-408c-b7a1-665afcc2636a" />
 * #### Deliverable 1: Using rw01's web browser, go to champlain.edu.  Take a screenshot that shows your Proxmox console name and your browser window similar to the following screenshot.
-  * x
+  * default gateway is down? 
+    * <img width="232" height="24" alt="image" src="https://github.com/user-attachments/assets/e9a0e907-a477-4111-8ce8-afb726d2404a" />
+
 ***
 #### Configuring basic routing on fw01
 * prox network adapters
@@ -97,3 +97,17 @@
   * <img width="639" height="157" alt="{DB4FA376-49F0-4CE6-BB00-E620D200F85D}" src="https://github.com/user-attachments/assets/fb6aadae-be22-4dbb-b22f-484876e637eb" />
 * nothing is.. working???
   * <img width="676" height="231" alt="{2B5073E0-BEF1-4907-B1CD-9CAA6926364D}" src="https://github.com/user-attachments/assets/9d7ec571-5551-4c65-8cac-b7de0eee7385" />
+***
+#### Troubleshooting
+* No IP on rw01-rune
+  * no IP address is set :(
+    * <img width="588" height="70" alt="{45CB5C9E-9D1C-4EE4-AC9D-3D9AF3782A85}" src="https://github.com/user-attachments/assets/43b1b946-9905-437d-b2fa-bb684236d566" />
+  * tried fixing with netplan
+    * `sudo nano /etc/netplan/00-installer-config.yaml`
+    * <img width="487" height="347" alt="{2ECA280D-BEBF-4A6B-A0B3-90D4A39945BD}" src="https://github.com/user-attachments/assets/aa164b90-5724-4ab2-a47a-c2a33104306a" />
+    * `sudo chmod 600 /etc/netplan/*.yaml`
+    * `sudo netplan apply`
+    * `sudo apt install net-tools` (erm... did not work... even with `sudo apt-get update` or `--fix-missing`
+  * this didn't work because it makes a whole new connection instead of editing an existing connection. Fixed with nmtui
+* default gateway is down???
+* firewall can't ping google (probably related to above)
