@@ -18,7 +18,7 @@
     * add sudo user
     * IP configuration
     * IP route (directing traffic to organization's DMZ)
-* **fw01" = 10.0.17.127/24 (WAN), 172.16.50.2/29 (DMZ), 172.16.150.2 (LAN)
+* **fw01** = 10.0.17.127/24 (WAN), 172.16.50.2/29 (DMZ), 172.16.150.2 (LAN)
   * vyos firewall connecting ISP, DMZ, and LAN networks
   * TODO:
     * add and set adapters in prox
@@ -65,9 +65,9 @@
       * IP: 10.0.17.27/24
       * default gateway/DNS: 10.0.17.2
         * <img width="582" height="56" alt="image" src="https://github.com/user-attachments/assets/fc829a8e-d598-408c-b7a1-665afcc2636a" />
-* #### Deliverable 1: Using rw01's web browser, go to champlain.edu.  Take a screenshot that shows your Proxmox console name and your browser window similar to the following screenshot.
   * default gateway is down? 
     * <img width="232" height="24" alt="image" src="https://github.com/user-attachments/assets/e9a0e907-a477-4111-8ce8-afb726d2404a" />
+    * yes, default gateway was down, see [troubleshootig](#troubleshooting)
 
 ***
 #### Configuring basic routing on fw01
@@ -110,4 +110,6 @@
     * `sudo apt install net-tools` (erm... did not work... even with `sudo apt-get update` or `--fix-missing`
   * this didn't work because it makes a whole new connection instead of editing an existing connection. Fixed with nmtui
 * default gateway is down???
-* firewall can't ping google (probably related to above)
+  * firewall can't ping google (probably related to above)
+  * oh hey, guess what. I waited a day and the default gateway came back up
+    * <img width="323" height="65" alt="image" src="https://github.com/user-attachments/assets/a4c5c79a-e9cd-48e9-a21a-2717f8451f6b" />
