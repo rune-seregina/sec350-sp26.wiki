@@ -6,8 +6,14 @@
 * Technical Content
   * [Configuring rw01](#configuring-rw01)
   * [Configuring basic routing on fw01](#configuring-basic-routing-on-fw01)
+  * [Configuring web01](#configuring-web01)
+  * [Configuring fw01 for NAT and DNS Forwarding on fw01](#configuring fw01-for-nat-and-dns-forwarding-on-fw01)
+  * [Configuring fw01 for DNS forwarding](#configuring-fw01-for-dns-forwarding)
+  * [Configuring log01](#configuring-log01)
+  * [Configuring httpd on web01](#configuring-httpd-on-web01)
+  * [Configuring firewall on web01](#configuring-firewall-on-web01)
 * Conclusion
-  * Reflection
+  * [Reflection](#reflection)
 ***
 #### Overview
 * <img width="525" height="514" alt="{D0FF5593-D182-4201-92AB-02370C9D275D}" src="https://github.com/user-attachments/assets/b0f12d80-d191-4933-bc82-90c964d9715d" />
@@ -62,6 +68,7 @@
   * edit wired connection
     * `nmtui`
       * edit wired connection
+      * ipv4 config: manual
       * IP: 10.0.17.27/24
       * default gateway/DNS: 10.0.17.2
         * <img width="582" height="56" alt="image" src="https://github.com/user-attachments/assets/fc829a8e-d598-408c-b7a1-665afcc2636a" />
@@ -73,6 +80,7 @@
 #### Configuring basic routing on fw01
 * prox network adapters
   * <img width="565" height="76" alt="{292CA65A-902A-47B8-83BE-C24401B4520B}" src="https://github.com/user-attachments/assets/0fd3a66b-ca96-48c1-9bbe-1bd049d78a87" />
+
     * net0 = WAN
     * net1 = DMZ
     * net3 = LAN
@@ -97,6 +105,98 @@
   * <img width="639" height="157" alt="{DB4FA376-49F0-4CE6-BB00-E620D200F85D}" src="https://github.com/user-attachments/assets/fb6aadae-be22-4dbb-b22f-484876e637eb" />
 * nothing is.. working???
   * <img width="676" height="231" alt="{2B5073E0-BEF1-4907-B1CD-9CAA6926364D}" src="https://github.com/user-attachments/assets/9d7ec571-5551-4c65-8cac-b7de0eee7385" />
+  * default gateway was down. see [troubleshooting](#troubleshooting)
+***
+#### Configuring web01
+* network device should be on the DMZ network
+  * <img width="368" height="23" alt="{2B229E2F-4A89-48DA-B67D-D7B94B7DA16D}" src="https://github.com/user-attachments/assets/8a0d4a8c-8f9c-47d5-816d-999a75b10952" />
+* set IP
+  * `nmtui`
+    * edit a connection (ens18)
+    * IP address: 172.16.50.3/29
+    * default gateway/DNS is firewall DMZ interface: 172.16.50.2/29
+    * refresh: `sudo systemctl restart NetworkManager`
+      * <img width="647" height="194" alt="{1B5E00A4-2404-4BFD-B20B-1B1FCFA04295}" src="https://github.com/user-attachments/assets/3e9e2bb9-b9dd-4e2e-8116-42782323f413" />
+* add a new sudo/wheel user
+  * `sudo adduser rune`
+  * `sudo passwd rune`
+  * `sudo usermod -aG wheel rune`
+* change default user password
+  * `passwd champuser`
+* set hostname
+  * `sudo nmtui`
+  * Set system hostname > web01-rune
+* check ping to default gateway
+  * <img width="377" height="41" alt="{336107EC-9077-4CE5-978C-AC267C8FF365}" src="https://github.com/user-attachments/assets/7f9c2f5d-b2a6-4560-a7d2-db27354c27e3" />
+***
+#### Configuring fw01 for NAT and DNS Forwarding on fw01
+* fw01 config
+```
+configure
+set nat source rule 10 description "NAT FROM DMZ to WAN"
+set nat source rule 10 outbound-interface name eth0
+set nat source rule 10 source address 172.16.50.0/29
+set nat source rule 10 translation address masquerade
+commit
+save
+```
+  * <img width="438" height="236" alt="{21280FBD-A4C8-42C2-B36A-51F33FE4B1BB}" src="https://github.com/user-attachments/assets/7e2864d3-ceed-4c90-9dc6-e41be31c0913" />
+* check that pings work on web01, but not DNS
+  * <img width="406" height="123" alt="{191BE4F4-9985-4418-AC87-2A85B2F6EAE1}" src="https://github.com/user-attachments/assets/5432e549-f34c-4315-8fb5-1affcfe91322" />
+***
+#### Configuring fw01 for DNS forwarding
+* set dns forwarding on fw01
+```
+configure
+set service dns forwarding listen-address 172.16.50.2
+set service dns forwarding allow-from 172.168.50.0/29
+set service dns forwarding system
+commit
+save
+```
+* check dns on web01! 
+  * <img width="569" height="44" alt="{08BA42FF-07A0-4813-9E2E-417BB210103A}" src="https://github.com/user-attachments/assets/13d4c9e2-3dea-4521-8f39-35fdf1805d58" />
+***
+#### Configuring log01
+* log01 will start on DMZ and then be put in its own network
+  * bridge to DMZ network
+* set IP
+  * `nmtui`
+    * edit a connection (ens18)
+    * IP address: 172.16.50.5/29
+    * default gateway/DNS is firewall DMZ interface: 172.16.50.2/29
+    * refresh: `sudo systemctl restart NetworkManager`
+    * <img width="460" height="28" alt="{9BF199C4-2296-4AA3-A406-75840EB6D14A}" src="https://github.com/user-attachments/assets/2fe9c60b-2e9b-401d-9523-ffe411729c37" />
+* change default user password
+  * `sudo passwd champuser`
+* add a new sudo/wheel user
+  * `sudo adduser rune`
+  * `sudo passwd rune`
+  * `sudo usermod -aG wheel rune`
+* set hostname
+  * `sudo nmtui`
+  * Set system hostname > log01-rune
+* install ifconfig 
+  * `sudo dnf update`
+  * `sudo dnf install net-tools`
+  * `ifconfig`
+  * <img width="499" height="248" alt="{7C7C8267-96DA-49B2-B006-9FBA1F421346}" src="https://github.com/user-attachments/assets/0e06fa23-deeb-410d-b856-39dd2cb48656" />
+***
+#### Configuring httpd on web01
+* install and start httpd
+  * `sudo dnf update`
+  * `sudo dnf install httpd`
+  * `sudo systemctl start httpd`
+  * `sudo systemctl enable httpd`
+  * `sudo systemctl status httpd`
+*** 
+#### Configuring firewall on web01
+* check firewall status
+  * `sudo systemctl status firewalld`
+* add http and https as services
+  * `sudo firewall-cmd --add-service=http --permanent`
+  * `sudo firewall-cmd --add-service=https --permanent`
+  * `sudo firewall-cmd --reload`
 ***
 #### Troubleshooting
 * No IP on rw01-rune
@@ -113,3 +213,6 @@
   * firewall can't ping google (probably related to above)
   * oh hey, guess what. I waited a day and the default gateway came back up
     * <img width="323" height="65" alt="image" src="https://github.com/user-attachments/assets/a4c5c79a-e9cd-48e9-a21a-2717f8451f6b" />
+***
+#### Reflection
+I did not take a sysadmin class last semester so I felt a bit rusty doing the basic setup. It was my first time using vyos as well, but everything went pretty smoothly except for the default gateway being down at first which made me think I was doing things very wrong (but it was fine).
