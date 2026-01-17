@@ -1,5 +1,3 @@
-**Objective:** <br></br>
-***
 **Table of Contents**
 * Intro
   * [Overview](#overview)
@@ -7,11 +5,12 @@
   * [Configuring rw01](#configuring-rw01)
   * [Configuring basic routing on fw01](#configuring-basic-routing-on-fw01)
   * [Configuring web01](#configuring-web01)
-  * [Configuring fw01 for NAT and DNS Forwarding on fw01](#configuring fw01-for-nat-and-dns-forwarding-on-fw01)
+  * [Configuring fw01 for NAT and DNS Forwarding on fw01](#configuring-fw01-for-nat-and-dns-forwarding-on-fw01)
   * [Configuring fw01 for DNS forwarding](#configuring-fw01-for-dns-forwarding)
   * [Configuring log01](#configuring-log01)
   * [Configuring httpd on web01](#configuring-httpd-on-web01)
   * [Configuring firewall on web01](#configuring-firewall-on-web01)
+  * [Testing httpd on web01 from rw01](#testing-httpd-on-web01-from-rw01)
 * Conclusion
   * [Reflection](#reflection)
 ***
@@ -198,6 +197,14 @@ save
   * `sudo firewall-cmd --add-service=https --permanent`
   * `sudo firewall-cmd --reload`
 ***
+#### Testing httpd on web01 from rw01
+* add static route to DMZ from rw01
+  * top right bar > 3 dots > edit connections > Wired connection 1 > ipv4 settings > routes > add
+    * <img width="280" height="67" alt="{5965BEAD-978E-4D62-941A-C55E99C147F9}" src="https://github.com/user-attachments/assets/266bcd37-d0bf-465f-a4ec-62d7c2e9e44c" />
+  * `sudo systemctl restart NetworkManager.service`
+  * this still didn't work. let's try netplan
+    * <img width="319" height="240" alt="{156D2FA8-40FF-4562-BA28-FF6968EC851B}" src="https://github.com/user-attachments/assets/49fc25d1-b0f2-4439-ba33-d67f7432a740" />
+***
 #### Troubleshooting
 * No IP on rw01-rune
   * no IP address is set :(
@@ -213,6 +220,11 @@ save
   * firewall can't ping google (probably related to above)
   * oh hey, guess what. I waited a day and the default gateway came back up
     * <img width="323" height="65" alt="image" src="https://github.com/user-attachments/assets/a4c5c79a-e9cd-48e9-a21a-2717f8451f6b" />
+* getting errors when trying to connect to web01 from rw01
+  * <img width="232" height="54" alt="{8522382B-99E7-4464-B4AA-DB65E09984D4}" src="https://github.com/user-attachments/assets/fcb67e18-b6db-4a64-b040-12bcab13c180" />
+  * used netplan
+    * <img width="319" height="240" alt="{156D2FA8-40FF-4562-BA28-FF6968EC851B}" src="https://github.com/user-attachments/assets/56c9fa57-ae8c-4404-b522-b837dcf72074" />
+    * so... I broke it... messed too much with netplan and nmtui and gui and i just didn't have a default gateway anymore? it just kept disappearing so i reverted my snapshot :(
 ***
 #### Reflection
 I did not take a sysadmin class last semester so I felt a bit rusty doing the basic setup. It was my first time using vyos as well, but everything went pretty smoothly except for the default gateway being down at first which made me think I was doing things very wrong (but it was fine).
