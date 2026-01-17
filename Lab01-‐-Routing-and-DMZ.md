@@ -9,7 +9,7 @@
   * [Configuring web01](#configuring-web01)
   * [Configuring fw01 for NAT and DNS Forwarding on fw01](#configuring-fw01-for-nat-and-dns-forwarding-on-fw01)
   * [Configuring fw01 for DNS forwarding](#configuring-fw01-for-dns-forwarding)
-    * [VYOS-Guide](#vyos-guide)
+    * [vyos Guide](#vyos-guide)
   * [Configuring log01](#configuring-log01)
   * [Configuring httpd on web01](#configuring-httpd-on-web01)
   * [Configuring firewall on web01](#configuring-firewall-on-web01)
@@ -17,6 +17,7 @@
   * [Configuring rsyslog services on log01](#configuring-rsyslog-services-on-log01)
   * [Configuring rsyslog client on web01](#configuring-rsyslog-client-on-web01)
   * [Test rsyslog messaging from web01 to log01](#test-rsyslog-messaging-from-web01-to-log01)
+    * [rsyslog Guide](#rsyslog-guide)
   * [Test SSH between machines](#test-ssh-between-machines)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
@@ -300,6 +301,35 @@ save
   * `delete interfaces ethernet eth[#] address dhcp`
 * Deleting an interface's manual address
   * `delete interfaces ethenet eth[#] address [IP]/[mask]`
+***
+#### rsyslog Guide
+* Server Config
+  * Enabling UDP and TCP 514 for syslog traffic permanently 
+    * `sudo firewall-cmd --add-port 514/tcp --permanent`
+    * `sudo firewall-cmd --add-port 514/udp --permanent`
+    * `sudo firewall-cmd --reload`
+  * Enabling syslog messages over ports TCP/UDP 514
+   * `sudo vi /etc/rsyslog.conf`
+    * uncomment tcp and udp lines
+      * <img width="366" height="125" alt="image" src="https://github.com/user-attachments/assets/6a1157a6-2838-45f3-bee6-49e28dc969e6" />
+    * `sudo systemctl restart rsyslog`
+    * check to see if this worked correctly:
+      * `netstat -tupan | grep 514` < from root
+* Client Config
+  * Create a new config file to add a client rule
+    * `sudo vi /etc/rsyslog.d/sec350.conf`
+    * add this line:
+      * <img width="631" height="35" alt="image" src="https://github.com/user-attachments/assets/83a1d3ac-4156-46fc-9ae1-2a605ff3f137" />
+        * `user` is the syslog facility
+        * `notice` is the syslog priority
+        * `@` signifies UDP, `@@` would signify TCP
+        * `172.16.50.5` is the remote syslog server
+    * `sudo systemctl restart rsyslog`
+* Test messaging between server and client using logger utility
+  * On server:
+    * `tail -f /var/log/messages`
+  * On client:
+    * `logger -t test TESTMESSAGE`
 ***
 #### Troubleshooting
 * No IP on rw01-rune
