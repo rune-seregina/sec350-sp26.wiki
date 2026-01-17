@@ -104,7 +104,7 @@
     * <img width="531" height="196" alt="{1CD1447E-BB36-481D-9EA3-A0EF5D3F9476}" src="https://github.com/user-attachments/assets/7b6a03dc-a81e-4ea0-8dfb-1e315d0898e9" />
     * <img width="618" height="45" alt="{333D4020-47ED-4FEB-9631-D7E1EE9EA557}" src="https://github.com/user-attachments/assets/510999ce-08d6-400d-b4b8-dacce46900f3" />
     * <img width="534" height="201" alt="{330FF6C5-DC15-4692-BBED-2A7DD07E08D1}" src="https://github.com/user-attachments/assets/d1cd14c6-1fee-4e0c-9c46-0ade536318ea" />
-    * <img width="257" height="369" alt="image" src="https://github.com/user-attachments/assets/c7f4699f-5246-4869-84c9-ce9ae7e885f2" />
+    * <img width="283" height="373" alt="image" src="https://github.com/user-attachments/assets/943c0139-1edf-40ec-93ee-9567e4129e3f" />
 * Gateway and DNS
   * <img width="639" height="157" alt="{DB4FA376-49F0-4CE6-BB00-E620D200F85D}" src="https://github.com/user-attachments/assets/fb6aadae-be22-4dbb-b22f-484876e637eb" />
 * nothing is.. working???
