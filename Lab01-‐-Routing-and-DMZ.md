@@ -14,6 +14,7 @@
   * [Configuring rsyslog services on log01](#configuring-rsyslog-services-on-log01)
   * [Configuring rsyslog client on web01](#configuring-rsyslog-client-on-web01)
   * [Test rsyslog messaging from web01 to log01](#test-rsyslog-messaging-from-web01-to-log01)
+  * [Test SSH between machines](#test-ssh-between-machines)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -237,10 +238,14 @@ save
 ***
 #### Test rsyslog messaging from web01 to log01
 * log01:
-  * `tail -f /var/log/messages
+  * `tail -f /var/log/messages`
 * web01:
   *  use the local logger utility to send a syslog message
     * `logger -t test TESTFROMWEB01TOLOG1`
+***
+#### Test SSH between machines
+* rw01->SSH->web01->SSH->log01
+  * <img width="456" height="198" alt="image" src="https://github.com/user-attachments/assets/8b34ac38-e453-4261-9dba-46226e7f74ce" />
 ***
 #### Troubleshooting
 * No IP on rw01-rune
