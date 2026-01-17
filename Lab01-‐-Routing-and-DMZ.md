@@ -11,7 +11,11 @@
   * [Configuring httpd on web01](#configuring-httpd-on-web01)
   * [Configuring firewall on web01](#configuring-firewall-on-web01)
   * [Testing httpd on web01 from rw01](#testing-httpd-on-web01-from-rw01)
+  * [Configuring rsyslog services on log01](#configuring-rsyslog-services-on-log01)
+  * [Configuring rsyslog client on web01](#configuring-rsyslog-client-on-web01)
+  * [Test rsyslog messaging from web01 to log01](#test-rsyslog-messaging-from-web01-to-log01)
 * Conclusion
+  * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
 ***
 #### Overview
@@ -199,11 +203,44 @@ save
 ***
 #### Testing httpd on web01 from rw01
 * add static route to DMZ from rw01
-  * top right bar > 3 dots > edit connections > Wired connection 1 > ipv4 settings > routes > add
-    * <img width="280" height="67" alt="{5965BEAD-978E-4D62-941A-C55E99C147F9}" src="https://github.com/user-attachments/assets/266bcd37-d0bf-465f-a4ec-62d7c2e9e44c" />
-  * `sudo systemctl restart NetworkManager.service`
-  * this still didn't work. let's try netplan
-    * <img width="319" height="240" alt="{156D2FA8-40FF-4562-BA28-FF6968EC851B}" src="https://github.com/user-attachments/assets/49fc25d1-b0f2-4439-ba33-d67f7432a740" />
+  * `sudo ip route add 172.16.50.0/29 via 10.0.17.127`
+* yaaay
+  * <img width="297" height="50" alt="image" src="https://github.com/user-attachments/assets/a80438f3-0eab-48d8-b9ae-1a59f0317588" />
+  * <img width="752" height="319" alt="image" src="https://github.com/user-attachments/assets/0c70920e-e5f1-4af2-8929-2fb43b8b0e0c" />
+***
+#### Configuring rsyslog services on log01
+* rsyslog was present and running
+  * `sudo systemctl status rsyslog`
+  * <img width="540" height="165" alt="image" src="https://github.com/user-attachments/assets/fdcd2901-52c1-4a34-b50e-6dbb9dc988e8" />
+* allow udp and tcp ports on firewall permanently
+  * `sudo firewall-cmd --add-port 514/tcp --permanent`
+  * `sudo firewall-cmd --add-port 514/udp --permanent`
+  * `sudo firewall-cmd --reload`
+* edit  /etc/rsyslog.conf to recieve syslog messages from tcp and udp 514 ports
+  * uncommented tcp and udp lines
+  * <img width="366" height="125" alt="image" src="https://github.com/user-attachments/assets/6a1157a6-2838-45f3-bee6-49e28dc969e6" />
+  * `sudo systemctl restart rsyslog`
+* check with netstat
+  * `netstat -tupan | grep 514` (as root
+  * <img width="595" height="67" alt="image" src="https://github.com/user-attachments/assets/5b07ab2f-0ad5-4503-b646-608b6777b1e7" />
+***
+#### Configuring rsyslog client on web01
+* rsyslog is already running on web01
+  * `sudo systemctl status rsyslog`
+* create conf file: /etc/rsyslog.d/sys350.conf
+  * `sudo vi /etc/rsyslog.d/sec350.conf`
+* add the following line:
+  * `user.notice @172.16.50.5`
+  * <img width="170" height="20" alt="image" src="https://github.com/user-attachments/assets/050d0011-a009-414e-b7bb-6a7745f83080" />
+* restart rsyslog
+  * `sudo systemctl restart rsyslog`
+***
+#### Test rsyslog messaging from web01 to log01
+* log01:
+  * `tail -f /var/log/messages
+* web01:
+  *  use the local logger utility to send a syslog message
+    * `logger -t test TESTFROMWEB01TOLOG1`
 ***
 #### Troubleshooting
 * No IP on rw01-rune
@@ -225,6 +262,7 @@ save
   * used netplan
     * <img width="319" height="240" alt="{156D2FA8-40FF-4562-BA28-FF6968EC851B}" src="https://github.com/user-attachments/assets/56c9fa57-ae8c-4404-b522-b837dcf72074" />
     * so... I broke it... messed too much with netplan and nmtui and gui and i just didn't have a default gateway anymore? it just kept disappearing so i reverted my snapshot :(
+    * upon resetting a few times the fix was surprisingly simple! using the ip route command stopped giving me TTL errors and i was able to connect to the web page
 ***
 #### Reflection
 I did not take a sysadmin class last semester so I felt a bit rusty doing the basic setup. It was my first time using vyos as well, but everything went pretty smoothly except for the default gateway being down at first which made me think I was doing things very wrong (but it was fine).
