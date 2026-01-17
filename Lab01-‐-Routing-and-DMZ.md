@@ -1,12 +1,15 @@
 **Table of Contents**
 * Intro
   * [Overview](#overview)
+  * [IP Assignments](#ip-assignments)
+  * [Network Diagram](#network-diagram)
 * Technical Content
   * [Configuring rw01](#configuring-rw01)
   * [Configuring basic routing on fw01](#configuring-basic-routing-on-fw01)
   * [Configuring web01](#configuring-web01)
   * [Configuring fw01 for NAT and DNS Forwarding on fw01](#configuring-fw01-for-nat-and-dns-forwarding-on-fw01)
   * [Configuring fw01 for DNS forwarding](#configuring-fw01-for-dns-forwarding)
+    * [VYOS-Guide](#vyos-guide)
   * [Configuring log01](#configuring-log01)
   * [Configuring httpd on web01](#configuring-httpd-on-web01)
   * [Configuring firewall on web01](#configuring-firewall-on-web01)
@@ -54,6 +57,32 @@
     * IP config (gateway + DNS)
     * set firewall rules
     * configure as rsyslog server
+***
+#### IP Assignments
+* rw01-rune
+  * "Road Warrior" - sits in the WAN
+  * Ubuntu Linux
+  * 10.0.17.27/24
+  * Gateway: 10.0.17.2/24 (upstream to internet)
+* fw01-rune
+  * "Firewall" - 3 interfaces for WAN, DMZ, LAN
+  * vyos
+  * WAN (eth0): 10.0.17.127/24
+  * DMZ (eth1): 172.16.50.2/29
+  * LAN (eth2): 172.16.150.2/24
+* web01-rune
+  * Web Server
+  * Rocky Linux
+  * 172.16.50.3/29
+  * Gateway: 172.16.50.2/29 (DMZ gateway)
+* log01-rune
+  * Log system for web server
+  * Rocky Linux
+  * 172.16.50.5/29
+  * Gateway: 172.16.50.2/29
+***
+#### Network Diagram
+* <img width="901" height="678" alt="image" src="https://github.com/user-attachments/assets/1f628786-faa6-4623-99dd-5f13a1572246" />
 ***
 #### Configuring rw01
 * Ensure rw01 is on the WAN in prox
@@ -246,6 +275,31 @@ save
 #### Test SSH between machines
 * rw01->SSH->web01->SSH->log01
   * <img width="456" height="198" alt="image" src="https://github.com/user-attachments/assets/8b34ac38-e453-4261-9dba-46226e7f74ce" />
+***
+#### vyos Guide
+* Configuration in vyos has three steps:
+  * `configure` (enters configure mode)
+  * `commit` (applies your config changes)
+  * `save` (saves changes to the persistent config file)
+* Setting a system hostname
+  * `set system host-name [name]`
+* Interface Descriptions
+  * `set interfaces ethernet eth[#] description [desc]`
+* Interface Addresses
+  * `set interfaces ethernet ethX address [IP]/[mask]`
+* Set Default Gateway
+  * `set protocols static route 0.0.0.0/0 next-hop [upstream]`
+* Set DNS Server
+  * `set system name-server 10.0.17.2`
+* Creating a Rule for NAT and DNS Forwarding
+  * `set nat source rule 10 description [desc]`
+  * `set nat source rule 10 outbound-interface name eth[#]` < wan interface
+  * `set nat source rule 10 source address [address]` < dmz network address
+  * `set nat source rule 10 translation address masquerade`
+* Deleting an interface's DHCP address
+  * `delete interfaces ethernet eth[#] address dhcp`
+* Deleting an interface's manual address
+  * `delete interfaces ethenet eth[#] address [IP]/[mask]`
 ***
 #### Troubleshooting
 * No IP on rw01-rune
