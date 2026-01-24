@@ -120,8 +120,15 @@ save
 ```
 configure
 set system login user vyos authentication plaintext-password <password>
-set system login user rune level admin authentication plaintext password <password>\
 commit
+save
+```
+* and add a new named admin user
+```
+configure
+set system login user rune full-name "Rune"
+set system login user <username> authentication plaintext-password <password>
+commit 
 save
 ```
 * test DNS resolution on mgmt01
