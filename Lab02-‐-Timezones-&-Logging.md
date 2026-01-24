@@ -9,6 +9,7 @@
   * [Install Chrome Remote Desktop](#install-chrome-remote-desktop)
   * [log01 Log Organization](#log01-log-organization)
   * [Logging Authorization Events](#logging-authorization-events)
+  * [Key based SSH authentication](#key-based-ssh-authentication)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -191,10 +192,16 @@ save
     * cat the login file
       * <img width="1140" height="121" alt="image" src="https://github.com/user-attachments/assets/0a5bb8a3-5d02-40c7-8f57-de1c9cd8d16a" />
 ***
+#### Key based SSH authentication 
+* mgmt01-rune --> web01-rune & log01-rune
+* `ssh-keygen -t ed25519`
+* `ssh-copy-id rune@172.16.50.5`
+* `ssh-copy-id rune@172.16.50.3`
+* <img width="563" height="136" alt="image" src="https://github.com/user-attachments/assets/40fe58b7-4397-4aee-abd4-b8a6a7bb5972" />
+***
 #### Troubleshooting
 * When going to install Chrome Remote Desktop after creating my firewall rules, I still did not have hostname resolution on mgmt01. This was an easy fix, as I forgot to set 172.16.150.2 as my DNS server when using nmtui so I went back and did that and restarted network manager and it worked!
 * At some point, ProxMox kept giving me connection errors for all of my VMs... I went what the heck is ProxMox down... then did my step by step troubleshooting of logging out of Prox, logging back in, clearing my Chrome cache, logging back in... what fixed it was signing out of my workstation and signing back in (don't ask me why)
-
 ***
 #### Reflection
 * The second half of this lab with the logs was SO fun it was so cool to see the possibilities of logs and how to configure a log server and client. This lab had significantly less instruction than lab 1 and I like that approach that makes me look through my other GitHub pages or do further research to figure out how to do something.
