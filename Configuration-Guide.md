@@ -107,7 +107,8 @@ sudo firewall-cmd --reload
 ```
 * [Logging authpriv Authorization Events with rsyslog](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#logging-authorization-events)
 ```
-set system syslog remote 172.16.50.5 facility authpriv level info```
+set system syslog remote 172.16.50.5 facility authpriv level info
+```
 ***
 #### rsyslog Guide
 * [Server Setup](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ#configuring-rsyslog-services-on-log01)
