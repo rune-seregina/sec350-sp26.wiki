@@ -43,7 +43,7 @@
   * Gateway: 172.16.150.2/24 (LAN gateway)
 ***
 #### Network Diagram
-* x
+* <img width="960" height="720" alt="SEC350 Network Diagram V2" src="https://github.com/user-attachments/assets/b23c5fe2-26fc-4954-9693-7f25adc51fbe" />
 ***
 #### rw01, web01, log01 - Update syslog entries to include timezones
 * rw01:
