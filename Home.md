@@ -4,5 +4,5 @@
 Students will examine network-based threats, whether originating from the Internet or the local LAN, and learn about ways to protect, detect, and defend the enterprise network from such attacks. The relationship between user network policy and securing the network will also be explored. Students will participate in hands-on experiments and demonstrate their understanding of subject matter via labs, projects, and presentations<br></br> 
 
 ## Table of contents:
-
-#### 1. 
+* [Lab01 - Routing and DMZ](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ)
+* [Lab02 - Timezones & Logging](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging)
