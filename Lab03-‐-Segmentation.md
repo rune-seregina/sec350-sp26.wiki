@@ -3,7 +3,7 @@
   * [IP Assignments](#ip-assignments)
   * [Network Diagram](#network-diagram)
 * Technical Content
-  * a
+  * [Configure wks01]
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -35,9 +35,18 @@
   * Ubuntu Linux
   * 172.16.150.10/24
   * Gateway: 172.16.150.2/24 (LAN gateway)
+* wks01-rune
+  * Windows typical client VM 
+  * Windows
+  * 
 ***
 #### Network Diagram
 * a 
+***
+#### Configure wks01
+* LAN device!
+  * <img width="459" height="30" alt="image" src="https://github.com/user-attachments/assets/55c3defb-8d6a-4cbe-bfa6-2f0dc1e4f15e" />
+
 ***
 #### Troubleshooting
 * a
