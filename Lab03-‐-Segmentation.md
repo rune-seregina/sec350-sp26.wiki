@@ -64,7 +64,7 @@ This lab focuses on segmenting the existing network by adding a new firewall and
   * Gateway: 172.16.200.2/28 (fw-mgmt MGMT gateway)
 ***
 #### Network Diagram
-* a 
+* <img width="1070" height="780" alt="image" src="https://github.com/user-attachments/assets/018bd6f3-f237-4ad0-b073-d767e012ba18" />
 ***
 #### Configure wks01
 * LAN device!
