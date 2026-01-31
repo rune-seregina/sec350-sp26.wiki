@@ -3,7 +3,8 @@
   * [IP Assignments](#ip-assignments)
   * [Network Diagram](#network-diagram)
 * Technical Content
-  * [Configure wks01]
+  * [Configure wks01](#configuring-wks01)
+  * [NAT from MGMT to WAN](#nat-from-mgmt-to-wan)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -54,6 +55,7 @@
     * Username: rune, Desc: local admin account, Password never expires
     * double click new account > Member of: Administrators
   * Restart to apply changes
+* Change Default Admin Password
 * Configure IP
   * Network & Internet settings > Change Adapter Options > IPv4 > Properties: 172.16.150.50
     * <img width="314" height="361" alt="image" src="https://github.com/user-attachments/assets/602e4551-68cb-4c1d-9996-8d3f65062572" />
@@ -62,6 +64,17 @@
     * <img width="331" height="81" alt="image" src="https://github.com/user-attachments/assets/7def25d5-28f5-403e-891b-5731d8026a44" />
   * DNS resolution worked
     * <img width="379" height="75" alt="image" src="https://github.com/user-attachments/assets/ff22e50a-0d6d-451a-af0c-9e4c8557b5ac" />
+***
+#### NAT from MGMT to WAN
+```
+configure
+set nat source rule 30 description "NAT FROM MGMT to WAN"
+set nat source rule 30 outbound-interface name eth0
+set nat source rule 30 source address 172.16.200.0/28
+set nat source rule 30 translation address masquerade
+commit 
+save 
+```
 ***
 #### Troubleshooting
 * a
