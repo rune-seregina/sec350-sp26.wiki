@@ -37,8 +37,9 @@
   * Gateway: 172.16.150.2/24 (LAN gateway)
 * wks01-rune
   * Windows typical client VM 
-  * Windows
-  * 
+  * Windows 10
+  * 172.16.150.50
+  * Gateway: 172.16.150.2/24 (LAN gateway)
 ***
 #### Network Diagram
 * a 
@@ -46,7 +47,21 @@
 #### Configure wks01
 * LAN device!
   * <img width="459" height="30" alt="image" src="https://github.com/user-attachments/assets/55c3defb-8d6a-4cbe-bfa6-2f0dc1e4f15e" />
-
+* Set system hostname:
+  * File Explorer > This PC > Properties > Change Settings (Computer name) > "To rename this computer..." > wks01-rune
+* New local admin
+  * search "lusrmgr.msc"
+    * Username: rune, Desc: local admin account, Password never expires
+    * double click new account > Member of: Administrators
+  * Restart to apply changes
+* Configure IP
+  * Network & Internet settings > Change Adapter Options > IPv4 > Properties: 172.16.150.50
+    * <img width="314" height="361" alt="image" src="https://github.com/user-attachments/assets/602e4551-68cb-4c1d-9996-8d3f65062572" />
+* Testing
+  * Ping to default gateway worked
+    * <img width="331" height="81" alt="image" src="https://github.com/user-attachments/assets/7def25d5-28f5-403e-891b-5731d8026a44" />
+  * DNS resolution worked
+    * <img width="379" height="75" alt="image" src="https://github.com/user-attachments/assets/ff22e50a-0d6d-451a-af0c-9e4c8557b5ac" />
 ***
 #### Troubleshooting
 * a
