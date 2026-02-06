@@ -147,3 +147,32 @@ save
 * View firewall logs
   * `tail -f /var/log/messages.1 | grep WAN`
   * <img width="627" height="59" alt="{A2581FD3-DA74-444A-9FB0-BF1240D27BC2}" src="https://github.com/user-attachments/assets/2fd626e5-a9eb-4921-8d45-e26db85e89c3" />
+* Allow HTTP inbound  from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)
+```
+configure
+set firewall http ipv4 name WAN-to-DMZ rule 10 description "Allow HTTP from WAN to web01"
+set firewall http ipv4 name WAN-to-DMZ rule 10 action accept
+set firewall http ipv4 name WAN-to-DMZ rule 10 destination address 172.16.50.3
+set firewall http ipv4 name WAN-to-DMZ rule 10 protocol tcp
+set firewall http ipv4 name WAN-to-DMZ rule 10 destination port 80
+commit
+save
+```
+  * `show firewall ipv4 name WAN-to-DMZ`
+   * <img width="1151" height="325" alt="{4837D91C-F944-4F44-B91C-F654AFB533FC}" src="https://github.com/user-attachments/assets/82373e4c-15c5-45cb-b928-5a877ebcde1f" />
+* Check that the new rule applied (drop from DMZ-to-WAN)
+  * on rw01: `wget http://172.16.50.3`
+  * <img width="796" height="75" alt="{3AED3C07-B45E-4254-A6B2-2EE878067660}" src="https://github.com/user-attachments/assets/cae22d42-7210-4c1a-9da9-09a7ddc64e77" />
+  * `SPT=80` shows me that the source port 80 is accepting traffic inbound
+  * but the `DMZ-to-WAN` firewall does not allow traffic back
+* Allowing Established Connections Back Out Again
+```
+configure
+set firewall ipv4 name DMZ-to-WAN rule 1 description "Allow packets coming back from DMZ to WAN"
+set firewall ipv4 name DMZ-to-WAN rule 1 action accept
+set firewall ipv4 name DMZ-to-WAN rule 1 state established
+commit
+save
+```
+  * <img width="791" height="196" alt="{0E763A13-B7D5-4F68-B9EE-537508C4C362}" src="https://github.com/user-attachments/assets/8e2f0820-65b6-49c6-b1d6-23163b5312e1" />
+* Test wget again (should be successful)
