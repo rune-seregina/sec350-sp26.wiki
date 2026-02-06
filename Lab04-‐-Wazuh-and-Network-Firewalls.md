@@ -10,8 +10,16 @@
     * [Testing Wazuh Logs](#testing-wazuh-logs)
   * 4.2 - Network Firewalls
     * [Prerequisites](#prerequisites)
-    * [Task 1: Configuring fw01](#task-1-configuring-fw01)
-    * [Task 2: Creating default drop and log rules across fw01](#task-2-creating-default-drop-and-log-rules-across-fw01)
+    * [Configuring fw01](configuring-fw01)
+    * [Create firewalls for WAN to DMZ and DMZ to WAN](#create-firewalls-for-WAN-to-DMZ-and-DMZ-to-WAN)
+    * [Assign Firewalls to Zones](#assign-firewalls-to-zones)
+    * [Attempt Connection From rw01-rune to web01-rune (should fail now)](#attempt-connection-from-rw01-rune-to-web01-rune-should-fail-now)
+    * [Allow HTTP inbound from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)](#allow-http-inbound--from-wan-to-web01-dmz-append-rule-10-to-wan-to-dmz-firewall)
+    * [Allowing Established Connections Back Out Again](#allowing-established-connections-back-out-again)
+    * [Test wget Again (should be successful)](#test-wget-again-should-be-successful)
+    * [DMZ and LAN Traffic Firewalls](#dmz-and-lan-traffic-firewalls)
+    * [Examining Wazuh Logs](#examining-wazuh-logs)
+    * [Allow Wazuh Agent Communications](#allowing-wazuh-agent-communications)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -110,7 +118,7 @@ a
 * web01-rune can ping wazuh-rune
   * <img width="603" height="63" alt="{C5A1A912-33C6-4418-A4E9-CEFAB69D253B}" src="https://github.com/user-attachments/assets/14d626fe-b3a9-416e-a232-9f6fc994242c" />
 ***
-#### Task 1: Configuring fw01
+#### Configuring fw01
 * Create and link firewall zones to interfaces (eth0, eth1, eth2)
 ```
 configure
@@ -124,8 +132,7 @@ commit
 save
 ```
 ***
-#### Task 2: Creating default drop and log rules across fw01
-* Create firewalls for WAN to DMZ and DMZ to WAN
+#### Create firewalls for WAN to DMZ and DMZ to WAN
 * Lock down with default drop directive
 * Log violations of firewall rules
 ```
@@ -135,19 +142,22 @@ set firewall ipv4 name DMZ-to-WAN default-action drop
 set firewall ipv4 name WAN-to-DMZ default-log 
 set firewall ipv4 name DMZ-to-WAN default-log
 ```
-* Assign firewalls to zones
+***
+#### Assign Firewalls to Zones
 ```
 set firewall zone WAN from DMZ firewall name DMZ-to-WAN 
 set firewall zone DMZ from WAN firewall name WAN-to-DMZ 
 commit
 save
 ```
-* Attempt connection from rw01-rune to web01-rune (should fail now)
-  * <img width="356" height="70" alt="{EB18D876-10BB-4C40-971A-C946F32AA3B5}" src="https://github.com/user-attachments/assets/7593ae7e-90e9-4cbf-a4bc-9fde0bea493f" />
+***
+#### Attempt Connection From rw01-rune to web01-rune (should fail now)
+* <img width="356" height="70" alt="{EB18D876-10BB-4C40-971A-C946F32AA3B5}" src="https://github.com/user-attachments/assets/7593ae7e-90e9-4cbf-a4bc-9fde0bea493f" />
 * View firewall logs
   * `tail -f /var/log/messages.1 | grep WAN`
   * <img width="627" height="59" alt="{A2581FD3-DA74-444A-9FB0-BF1240D27BC2}" src="https://github.com/user-attachments/assets/2fd626e5-a9eb-4921-8d45-e26db85e89c3" />
-* Allow HTTP inbound  from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)
+***
+#### Allow HTTP inbound  from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)
 ```
 configure
 set firewall http ipv4 name WAN-to-DMZ rule 10 description "Allow HTTP from WAN to web01"
@@ -165,7 +175,8 @@ save
   * <img width="796" height="75" alt="{3AED3C07-B45E-4254-A6B2-2EE878067660}" src="https://github.com/user-attachments/assets/cae22d42-7210-4c1a-9da9-09a7ddc64e77" />
   * `SPT=80` shows me that the source port 80 is accepting traffic inbound
   * but the `DMZ-to-WAN` firewall does not allow traffic back
-* Allowing Established Connections Back Out Again
+***
+#### Allowing Established Connections Back Out Again
 ```
 configure
 set firewall ipv4 name DMZ-to-WAN rule 1 description "Allow packets coming back from DMZ to WAN"
@@ -175,4 +186,45 @@ commit
 save
 ```
   * <img width="791" height="196" alt="{0E763A13-B7D5-4F68-B9EE-537508C4C362}" src="https://github.com/user-attachments/assets/8e2f0820-65b6-49c6-b1d6-23163b5312e1" />
-* Test wget again (should be successful)
+***
+#### Test wget Again (should be successful)
+  * Make a new default web page on web01-rune
+    * `cd /etc/httpd/conf.d/`
+    * `sudo rm welcome.conf`
+    * `cd /var/www/html`
+    * `nano index.html`
+      * <img width="105" height="129" alt="{B2F4BCA9-C5CC-4C96-8E67-6753AE70A0A0}" src="https://github.com/user-attachments/assets/513e561b-d480-4c45-b7ad-2fd539881f79" />
+  * Access via rw01-rune
+    * <img width="473" height="191" alt="{85AB23CE-9856-49A0-897F-2CB33566F253}" src="https://github.com/user-attachments/assets/055ef52d-4250-4b59-ac5d-a2d7713473df" />
+***
+#### DMZ and LAN Traffic Firewalls
+* Set up LAN-to-DMZ
+```
+configure
+set firewall ipv4 name DMZ-to-LAN default-action drop
+set firewall ipv4 name LAN-to-DMZ default-action drop
+set firewall ipv4 name DMZ-to-LAN default-log 
+set firewall ipv4 name LAN-to-DMZ default-log
+commit
+save
+```
+* <img width="382" height="112" alt="{F32B5DC7-57E6-4155-A0A2-18C0C98588EC}" src="https://github.com/user-attachments/assets/ec17c67b-e57b-46fe-a489-cce99025d417" />
+
+* Assign to zones
+```
+set firewall zone LAN from DMZ firewall name DMZ-to-LAN 
+set firewall zone DMZ from LAN firewall name LAN-to-DMZ
+```
+* <img width="297" height="192" alt="{BEB307E3-09A1-41F5-BAA4-D70EE96833FF}" src="https://github.com/user-attachments/assets/df12bb59-6ffe-4124-a81b-2aa7a94f05ca" />
+* <img width="299" height="136" alt="{EAEF8740-B623-470B-BF6F-2C319A30DEFA}" src="https://github.com/user-attachments/assets/09d7099e-c8e5-4404-b309-2be77f419e85" />
+***
+#### Examining Wazuh Logs
+* <img width="521" height="118" alt="{CC3B148F-B14B-4CC1-8F68-A69A5D32D602}" src="https://github.com/user-attachments/assets/cdd4887e-ad05-43d5-bd6f-bc8c2dfeaafc" />
+  * wazuh server expects clients to connect via tcp/1514 and tcp/1515
+***
+#### Allow Wazuh Agent Communications
+* 
+***
+#### Troubleshooting
+* Chrome Remote Desktop DIED!!!!! I couldn't get it back up. I think I killed it by snapshotting my mgmt01 VM while it was on (lesson learned). I deleted CRD from my box and had to wait to reinstall it as I was in the middle of my firewall config
+  * <img width="462" height="190" alt="{910232B4-0323-48EB-A2C5-0C597AE011DF}" src="https://github.com/user-attachments/assets/d11e3f3e-10b2-4aba-9430-ac31aabac545" />
