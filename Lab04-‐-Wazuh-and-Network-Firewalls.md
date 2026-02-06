@@ -8,6 +8,10 @@
     * [Wazuh Installation](#wazuh-installation)
     * [Wazuh OSSEC Agent on web01](#wazuh-ossec-agent-on-web01)
     * [Testing Wazuh Logs](#testing-wazuh-logs)
+  * 4.2 - Network Firewalls
+    * [Prerequisites](#prerequisites)
+    * [Task 1: Configuring fw01](#task-1-configuring-fw01)
+    * [Task 2: Creating default drop and log rules across fw01](#task-2-creating-default-drop-and-log-rules-across-fw01)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -93,3 +97,53 @@ a
 * check wazuh security events
   * Wazuh dropdown > Agents > web01-rune > security events
     * <img width="1059" height="739" alt="{DEAF5114-ADA9-4817-829F-960772369D50}" src="https://github.com/user-attachments/assets/38e28245-64ca-4fd6-b737-e30f63abb772" />
+***
+#### Prerequisites
+* rw01-rune can ping web01-rune
+  * <img width="353" height="93" alt="{1502759A-AD33-4F22-A47A-5CFA4B1DC941}" src="https://github.com/user-attachments/assets/65ca2fb0-8ff0-4386-b5ee-cb2781dd03e7" />
+* rw01-rune can browse to web01-rune
+  * <img width="856" height="245" alt="{9FE6D407-6661-4629-B9A6-5DF1608396A9}" src="https://github.com/user-attachments/assets/8775e238-fb7e-499c-a702-57243c8635ec" />
+* wks01-rune can browse web01-rune
+  * <img width="839" height="268" alt="{A9BFC85A-A1FA-4E78-A3F3-D6C3059D438F}" src="https://github.com/user-attachments/assets/98c400d7-3149-4157-86de-f38e44288187" />
+* wks01-rune can browse wazuh-rune
+  * <img width="856" height="361" alt="{D7C513E1-488B-4E62-ACE9-5E151AD8A3A0}" src="https://github.com/user-attachments/assets/175bd17c-af0c-4add-80ca-c0cd8c37689b" />
+* web01-rune can ping wazuh-rune
+  * <img width="603" height="63" alt="{C5A1A912-33C6-4418-A4E9-CEFAB69D253B}" src="https://github.com/user-attachments/assets/14d626fe-b3a9-416e-a232-9f6fc994242c" />
+***
+#### Task 1: Configuring fw01
+* Create and link firewall zones to interfaces (eth0, eth1, eth2)
+```
+configure
+set firewall zone WAN
+set firewall zone DMZ
+set firewall zone LAN
+set firewall zone WAN member interface eth0
+set firewall zone DMZ member interface eth1
+set firewall zone LAN member interface eth2
+commit
+save
+```
+***
+#### Task 2: Creating default drop and log rules across fw01
+* Create firewalls for WAN to DMZ and DMZ to WAN
+* Lock down with default drop directive
+* Log violations of firewall rules
+```
+configure
+set firewall ipv4 name WAN-to-DMZ default-action drop
+set firewall ipv4 name DMZ-to-WAN default-action drop
+set firewall ipv4 name WAN-to-DMZ default-log 
+set firewall ipv4 name DMZ-to-WAN default-log
+```
+* Assign firewalls to zones
+```
+set firewall zone WAN from DMZ firewall name DMZ-to-WAN 
+set firewall zone DMZ from WAN firewall name WAN-to-DMZ 
+commit
+save
+```
+* Attempt connection from rw01-rune to web01-rune (should fail now)
+  * <img width="356" height="70" alt="{EB18D876-10BB-4C40-971A-C946F32AA3B5}" src="https://github.com/user-attachments/assets/7593ae7e-90e9-4cbf-a4bc-9fde0bea493f" />
+* View firewall logs
+  * `tail -f /var/log/messages.1 | grep WAN`
+  * <img width="627" height="59" alt="{A2581FD3-DA74-444A-9FB0-BF1240D27BC2}" src="https://github.com/user-attachments/assets/2fd626e5-a9eb-4921-8d45-e26db85e89c3" />
