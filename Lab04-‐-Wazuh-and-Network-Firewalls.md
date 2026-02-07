@@ -26,6 +26,8 @@
       * [New Rule on LAN to DMZ Firewall](#new-rule-on-lan-to-dmz-firewall)
       * [DMZ-to-LAN Allowing Traffic Back](#dmz-to-lan-allowing-traffic)
     * [Configure fw-mgmt-rune](#configure-fw-mgmt-rune)
+      * [Configuring LAN-to-MGMT](#configuring-lan-to-mgmt)
+      * [Configuring MGMT-to-LAN](#configuring-mgmt-to-lan)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -275,6 +277,8 @@ set firewall zone LAN from WAN firewall name LAN-to-WAN
 set firewall ipv4 name WAN-to-LAN rule 1 description "Allow packets coming back from WAN to LAN"
 set firewall ipv4 name LAN-to-WAN rule 1 action accept
 set firewall ipv4 name LAN-to-WAN rule 1 state established
+commit
+save
 ```
 * <img width="887" height="209" alt="{879C1F7F-C2CA-401A-940E-B79E69F7A9A2}" src="https://github.com/user-attachments/assets/76061961-b97c-4b40-a73b-8f3e2be6ff6c" />
 ***
@@ -308,6 +312,42 @@ set firewall ipv4 name DMZ-to-LAN rule 1 state established
 * <img width="782" height="210" alt="{9D60F2FD-A8FB-49DA-9B43-05C257D88128}" src="https://github.com/user-attachments/assets/017f036d-d6fe-4394-befd-d1f9ba5e8e84" />
 ***
 #### Configure fw-mgmt-rune
+* Goals:
+  * LAN-to-MGMT
+    * Allows 1514,1515/tcp from LAN to wazuh
+    * Allows 443/tcp from mgmt01 on LAN to wazuh
+    * Allows 22/tcp from mgmt01 on LAN to wazuh
+    * Allows established traffic back through the related firewall
+ * MGMT-to-LAN
+    * Allows MGMT to initiate any connection to the LAN
+    * Allows MGMT to initiate any connection to the DMZ
+    * Allows established traffic back again
+* Testing:
+  * Successful wget to web01
+  * Successful ping to mgmt01
+  * Failed ping outside because I didn't explicitly allow MGMT to go anywhere but LAN and DMZ.
+***
+#### Configuring LAN-to-MGMT
+* Allow 1514,1515 tcp from LAN to wazuh-rune
+```
+configure
+set firewall zone LAN
+set firewall zone MGMT
+set firewall zone LAN member interface eth0
+set firewall ipv4 name LAN-to-MGMT default-action drop
+set firewall ipv4 name LAN-to-MGMT default-log 
+set firewall zone MGMT from LAN firewall name LAN-to-MGMT
+set firewall ipv4 name LAN-to-MGMT rule 10 action accept
+set firewall ipv4 name LAN-to-MGMT rule 10 description "Allow 1514,1515/tcp from LAN to wazuh-rune"
+set firewall ipv4 name LAN-to-WAN rule 10 destination address 172.16.200.10
+set firewall ipv4 name LAN-to-WAN rule 10 destination port 1514-1515
+set firewall ipv4 name LAN-to-WAN rule 10 protocol tcp
+```
+* 
+<img width="911" height="319" alt="{A1F5FE6D-69B2-4A5D-A627-A4BB61160150}" src="https://github.com/user-attachments/assets/37f74792-5cd0-47a8-882b-0821405d6d2b" />
+
+***
+#### Configuring MGMT-to-LAN
 ***
 ***
 #### Troubleshooting
