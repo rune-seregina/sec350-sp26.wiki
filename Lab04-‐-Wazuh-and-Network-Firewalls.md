@@ -42,7 +42,7 @@ a
   * 10.0.17.27/24
   * Gateway: 10.0.17.2/24 (upstream to internet)
 * fw01-rune
-  * "Firewall" - 3 interfaces for WAN, DMZ, LAN
+  * Firewall - 3 interfaces for WAN, DMZ, LAN
   * vyos
   * WAN (eth0): 10.0.17.127/24
   * DMZ (eth1): 172.16.50.2/29
@@ -79,7 +79,7 @@ a
   * Gateway: 172.16.200.2/28 (fw-mgmt MGMT gateway)
 ***
 #### Network Diagram
-* a
+* <img width="1070" height="780" alt="image" src="https://github.com/user-attachments/assets/a5417af0-3bdd-4548-8223-3b694c21a9a2" />
 ***
 #### Wazuh Installation
 * Single node installato
@@ -129,22 +129,18 @@ a
 #### Configuring fw01
 * Create and link firewall zones to interfaces (eth0, eth1, eth2)
 ```
-configure
 set firewall zone WAN
 set firewall zone DMZ
 set firewall zone LAN
 set firewall zone WAN member interface eth0
 set firewall zone DMZ member interface eth1
 set firewall zone LAN member interface eth2
-commit
-save
 ```
 ***
 #### Create firewalls for WAN to DMZ and DMZ to WAN
 * Lock down with default drop directive
 * Log violations of firewall rules
 ```
-configure
 set firewall ipv4 name WAN-to-DMZ default-action drop
 set firewall ipv4 name DMZ-to-WAN default-action drop
 set firewall ipv4 name WAN-to-DMZ default-log 
@@ -155,8 +151,6 @@ set firewall ipv4 name DMZ-to-WAN default-log
 ```
 set firewall zone WAN from DMZ firewall name DMZ-to-WAN 
 set firewall zone DMZ from WAN firewall name WAN-to-DMZ 
-commit
-save
 ```
 ***
 #### Attempt Connection From rw01-rune to web01-rune (should fail now)
@@ -167,14 +161,11 @@ save
 ***
 #### Allow HTTP inbound  from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)
 ```
-configure
 set firewall http ipv4 name WAN-to-DMZ rule 10 description "Allow HTTP from WAN to web01"
 set firewall http ipv4 name WAN-to-DMZ rule 10 action accept
 set firewall http ipv4 name WAN-to-DMZ rule 10 destination address 172.16.50.3
 set firewall http ipv4 name WAN-to-DMZ rule 10 destination port 80
 set firewall http ipv4 name WAN-to-DMZ rule 10 protocol tcp
-commit
-save
 ```
   * `show firewall ipv4 name WAN-to-DMZ`
    * <img width="1151" height="325" alt="{4837D91C-F944-4F44-B91C-F654AFB533FC}" src="https://github.com/user-attachments/assets/82373e4c-15c5-45cb-b928-5a877ebcde1f" />
@@ -186,12 +177,9 @@ save
 ***
 #### Allowing Established Connections Back Out Again
 ```
-configure
 set firewall ipv4 name DMZ-to-WAN rule 1 description "Allow packets coming back from DMZ to WAN"
 set firewall ipv4 name DMZ-to-WAN rule 1 action accept
 set firewall ipv4 name DMZ-to-WAN rule 1 state established
-commit
-save
 ```
   * <img width="791" height="196" alt="{0E763A13-B7D5-4F68-B9EE-537508C4C362}" src="https://github.com/user-attachments/assets/8e2f0820-65b6-49c6-b1d6-23163b5312e1" />
 ***
@@ -208,13 +196,10 @@ save
 #### DMZ and LAN Traffic Firewalls
 * Set up LAN-to-DMZ
 ```
-configure
 set firewall ipv4 name DMZ-to-LAN default-action drop
 set firewall ipv4 name LAN-to-DMZ default-action drop
 set firewall ipv4 name DMZ-to-LAN default-log 
 set firewall ipv4 name LAN-to-DMZ default-log
-commit
-save
 ```
 * <img width="382" height="112" alt="{F32B5DC7-57E6-4155-A0A2-18C0C98588EC}" src="https://github.com/user-attachments/assets/ec17c67b-e57b-46fe-a489-cce99025d417" />
 
@@ -233,33 +218,26 @@ set firewall zone DMZ from LAN firewall name LAN-to-DMZ
 #### Allow Wazuh Agent Communications
 * allow ports 1514, 1515 through DMZ-to-LAN firewall
 ```
-configure
 set firewall ipv4 name DMZ-to-LAN rule 10 description "Allow Wazuh agent connections"
 set firewall ipv4 name DMZ-to-LAN rule 10 action accept
 set firewall ipv4 name DMZ-to-LAN rule 10 destination address 172.16.200.10
 set firewall ipv4 name DMZ-to-LAN rule 10 destination port 1514-1515
 set firewall ipv4 name DMZ-to-LAN rule 10 protocol tcp
-commit
-save
 ```
 * <img width="590" height="143" alt="{FADAB8CF-9E62-4A44-959F-69A4F31AD070}" src="https://github.com/user-attachments/assets/f2608b7f-cd3a-484a-9a5a-e732c0e7e110" />
 ***
 #### Allowing Established Wazuh Traffic Back
 * New LAN-to-DMZ rule allowing established connections back through
 ```
-configure
 set firewall ipv4 name LAN-to-DMZ rule 1 description "Allow packets coming back from Wazuh to DMZ"
 set firewall ipv4 name LAN-to-DMZ rule 1 action accept
 set firewall ipv4 name LAN-to-DMZ rule 1 state established
-commit
-save
 ```
 * <img width="924" height="213" alt="{4E2273F7-F1BF-41B7-A74C-855538405B83}" src="https://github.com/user-attachments/assets/6ca25f5b-fa47-4ea1-baa2-21b426ed7156" />
 ***
 #### Configure LAN-to-WAN Firewall
 * Our LAN to WAN connection should have an "allow all" policy so that LAN clients can access internet resources
 ```
-configure
 set firewall ipv4 name LAN-to-WAN default-action drop
 set firewall ipv4 name LAN-to-WAN default-log 
 set firewall zone WAN from LAN firewall name LAN-to-WAN
@@ -270,15 +248,12 @@ set firewall ipv4 name LAN-to-WAN rule 1 action accept
 ***
 #### Configure WAN-to-LAN Firewall
 ```
-configure
 set firewall ipv4 name WAN-to-LAN default-action drop
 set firewall ipv4 name WAN-to-LAN default-log 
 set firewall zone LAN from WAN firewall name LAN-to-WAN
 set firewall ipv4 name WAN-to-LAN rule 1 description "Allow packets coming back from WAN to LAN"
 set firewall ipv4 name LAN-to-WAN rule 1 action accept
 set firewall ipv4 name LAN-to-WAN rule 1 state established
-commit
-save
 ```
 * <img width="887" height="209" alt="{879C1F7F-C2CA-401A-940E-B79E69F7A9A2}" src="https://github.com/user-attachments/assets/76061961-b97c-4b40-a73b-8f3e2be6ff6c" />
 ***
@@ -328,24 +303,32 @@ set firewall ipv4 name DMZ-to-LAN rule 1 state established
   * Failed ping outside because I didn't explicitly allow MGMT to go anywhere but LAN and DMZ.
 ***
 #### Configuring LAN-to-MGMT
-* Allow 1514,1515 tcp from LAN to wazuh-rune
+* Set zones and interfaces as members
 ```
-configure
 set firewall zone LAN
 set firewall zone MGMT
 set firewall zone LAN member interface eth0
 set firewall ipv4 name LAN-to-MGMT default-action drop
 set firewall ipv4 name LAN-to-MGMT default-log 
 set firewall zone MGMT from LAN firewall name LAN-to-MGMT
-set firewall ipv4 name LAN-to-MGMT rule 10 action accept
+```
+* Allow 1514,1515 tcp from LAN to wazuh-rune
+```
 set firewall ipv4 name LAN-to-MGMT rule 10 description "Allow 1514,1515/tcp from LAN to wazuh-rune"
+set firewall ipv4 name LAN-to-MGMT rule 10 action accept
 set firewall ipv4 name LAN-to-WAN rule 10 destination address 172.16.200.10
 set firewall ipv4 name LAN-to-WAN rule 10 destination port 1514-1515
 set firewall ipv4 name LAN-to-WAN rule 10 protocol tcp
 ```
-* 
-<img width="911" height="319" alt="{A1F5FE6D-69B2-4A5D-A627-A4BB61160150}" src="https://github.com/user-attachments/assets/37f74792-5cd0-47a8-882b-0821405d6d2b" />
-
+* <img width="911" height="319" alt="{A1F5FE6D-69B2-4A5D-A627-A4BB61160150}" src="https://github.com/user-attachments/assets/37f74792-5cd0-47a8-882b-0821405d6d2b" />
+* Allow 443/tcp from mgmt01-rune to wazuh
+```
+set firewall ipv4 name LAN-to-MGMT rule 20 description "Allow 443/tcp from mgmt01-rune to wazuh"
+set firewall ipv4 name LAN-to-MGMT rule 20 action accept
+set firewall ipv4 name LAN-to-WAN rule 10 destination address 172.16.200.10
+set firewall ipv4 name LAN-to-WAN rule 10 destination port 1514-1515
+set firewall ipv4 name LAN-to-WAN rule 10 protocol tcp
+```
 ***
 #### Configuring MGMT-to-LAN
 ***
