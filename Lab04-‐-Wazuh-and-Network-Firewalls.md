@@ -321,14 +321,26 @@ set firewall ipv4 name LAN-to-WAN rule 10 destination port 1514-1515
 set firewall ipv4 name LAN-to-WAN rule 10 protocol tcp
 ```
 * <img width="911" height="319" alt="{A1F5FE6D-69B2-4A5D-A627-A4BB61160150}" src="https://github.com/user-attachments/assets/37f74792-5cd0-47a8-882b-0821405d6d2b" />
-* Allow 443/tcp from mgmt01-rune to wazuh
+* Allow 443/tcp from mgmt01-rune to wazuh-rune
 ```
-set firewall ipv4 name LAN-to-MGMT rule 20 description "Allow 443/tcp from mgmt01-rune to wazuh"
+set firewall ipv4 name LAN-to-MGMT rule 20 description "Allow 443/tcp from mgmt01-rune to wazuh-rune"
 set firewall ipv4 name LAN-to-MGMT rule 20 action accept
-set firewall ipv4 name LAN-to-WAN rule 10 destination address 172.16.200.10
-set firewall ipv4 name LAN-to-WAN rule 10 destination port 1514-1515
-set firewall ipv4 name LAN-to-WAN rule 10 protocol tcp
+set firewall ipv4 name LAN-to-MGMT rule 20 destination address 172.16.200.10
+set firewall ipv4 name LAN-to-MGMT rule 20 source address 172.16.150.10
+set firewall ipv4 name LAN-to-MGMT rule 20 destination port 22
+set firewall ipv4 name LAN-to-MGMT rule 20 protocol tcp
 ```
+* <img width="669" height="224" alt="image" src="https://github.com/user-attachments/assets/a562be6e-4f45-42df-ae39-c417df15b92b" />
+* Allow 22/tcp from mgmt01-rune on LAN to wazuh-rune
+```
+set firewall ipv4 name LAN-to-MGMT rule 30 description "Allow 22/tcp from mgmt01-rune to wazuh-rune"
+set firewall ipv4 name LAN-to-MGMT rule 30 action accept
+set firewall ipv4 name LAN-to-MGMT rule 30 destination address 172.16.200.10
+set firewall ipv4 name LAN-to-MGMT rule 20 source address 172.16.150.10
+set firewall ipv4 name LAN-to-MGMT rule 30 destination port 22
+set firewall ipv4 name LAN-to-MGMT rule 30 protocol tcp
+```
+* <img width="660" height="224" alt="image" src="https://github.com/user-attachments/assets/fefd33e8-900f-4645-9597-84782bc08d36" />
 ***
 #### Configuring MGMT-to-LAN
 ***
