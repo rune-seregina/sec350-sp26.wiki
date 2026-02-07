@@ -7,3 +7,4 @@ Students will examine network-based threats, whether originating from the Intern
 * [Lab01 - Routing and DMZ](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ)
 * [Lab02 - Timezones & Logging](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging)
 * [Lab03 - Segmentation](https://github.com/rune-seregina/sec350-sp26/wiki/Lab03-%E2%80%90-Segmentation)
+* [Lab04 - Wazuh and Network Firewalls](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls)
