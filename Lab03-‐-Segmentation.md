@@ -229,8 +229,7 @@ save
 ***
 #### Exporting Firewall Config
 * fw01:
-  * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" \
-> /config/fw01-config-1.txt`
+  * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" \ > /config/fw01-config-1.txt`
   * `set service ssh` (configure, commit, and save)
     * after transferring the file, turn ssh back off: `delete service ssh`
 * fw-mgmt
