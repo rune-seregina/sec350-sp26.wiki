@@ -332,7 +332,7 @@ set firewall ipv4 name LAN-to-MGMT rule 20 description "Allow 443/tcp from mgmt0
 set firewall ipv4 name LAN-to-MGMT rule 20 action accept
 set firewall ipv4 name LAN-to-MGMT rule 20 destination address 172.16.200.10
 set firewall ipv4 name LAN-to-MGMT rule 20 source address 172.16.150.10
-set firewall ipv4 name LAN-to-MGMT rule 20 destination port 22
+set firewall ipv4 name LAN-to-MGMT rule 20 destination port 443
 set firewall ipv4 name LAN-to-MGMT rule 20 protocol tcp
 ```
 * <img width="669" height="224" alt="image" src="https://github.com/user-attachments/assets/a562be6e-4f45-42df-ae39-c417df15b92b" />
@@ -384,6 +384,10 @@ set firewall ipv4 name MGMT-to-LAN rule 1 state established
   * <img width="1515" height="1033" alt="{15D85F5F-DFE7-4BB8-9FAD-6969ABBA6586}" src="https://github.com/user-attachments/assets/cf6f18b3-45fa-40d9-b259-bcff4e90b661" />
 ***
 #### Final Firewall Testing
+* `Invoke-WebRequest`, ping to mgmt01-rune, and ping from champlain.edu from mgmt02-rune (champlain.edu should fail)
+  * <img width="622" height="509" alt="image" src="https://github.com/user-attachments/assets/ef4ff863-2202-40b4-98df-01e1765f0b31" />
+* Access wazuh-rune from mgmt01-rune
+  * <img width="1264" height="597" alt="image" src="https://github.com/user-attachments/assets/c32f1e4e-7c9a-4283-91e8-a41d8b0b836f" />
 ***
 #### Reflection
 Holy cow!!! So much vyos config that I was so sick of it by the end. Luckily, I have my config files if I ever need to do this again wink wink
