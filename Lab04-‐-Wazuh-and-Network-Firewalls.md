@@ -28,6 +28,7 @@
     * [Configure fw-mgmt-rune](#configure-fw-mgmt-rune)
       * [Configuring LAN-to-MGMT](#configuring-lan-to-mgmt)
       * [Configuring MGMT-to-LAN](#configuring-mgmt-to-lan)
+    * [Final Firewall Testing](#final-firewall-testing)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -341,9 +342,34 @@ set firewall ipv4 name LAN-to-MGMT rule 30 destination port 22
 set firewall ipv4 name LAN-to-MGMT rule 30 protocol tcp
 ```
 * <img width="660" height="224" alt="image" src="https://github.com/user-attachments/assets/fefd33e8-900f-4645-9597-84782bc08d36" />
-***
+* Allows established traffic back through the related firewall
+```
+set firewall ipv4 name LAN-to-MGMT rule 1 description "Allow any established traffic ack through from LAN to MGMT"
+set firewall ipv4 name LAN-to-MGMT rule 1 action accept
+set firewall ipv4 name LAN-to-MGMT rule 1 state established
+```
+* <img width="825" height="83" alt="image" src="https://github.com/user-attachments/assets/561c6881-6e5a-4aa3-bfda-c686ce0c46de" />
 #### Configuring MGMT-to-LAN
-***
+* Allows MGMT to initiate any connection to the LAN
+```
+set firewall ipv4 name MGMT-to-LAN rule 10 description "Allow MGMT to LAN all connections"
+set firewall ipv4 name  MGMT-to-LAN rule 10 action accept
+```
+* <img width="550" height="80" alt="image" src="https://github.com/user-attachments/assets/f8491ef8-ecbd-41a8-be5e-18b8171baee6" />
+* Allows MGMT to initiate any connection to the DMZ
+```
+set firewall ipv4 name MGMT-to-LAN rule 20 description "Allow MGMT to DMZ all connections"
+set firewall ipv4 name  MGMT-to-LAN rule 20 action accept
+set firewall name MGMT-to-LAN rule 20 destination address '172.16.50.0/29'
+```
+* <img width="545" height="129" alt="image" src="https://github.com/user-attachments/assets/2b0a4087-11e2-48b1-97b9-c8b5ed99bfd9" />
+* Allows established traffic back through the related firewall
+```
+set firewall ipv4 name MGMT-to-LAN rule 1 description "Allow any established traffic back through from MGMT to LAN"
+set firewall ipv4 name MGMT-to-LAN rule 1 action accept
+set firewall ipv4 name MGMT-to-LAN rule 1 state established
+```
+* <img width="815" height="82" alt="image" src="https://github.com/user-attachments/assets/f6ff9bb0-d79e-4f24-b3b0-0b240ec32951" />
 ***
 #### Troubleshooting
 * Chrome Remote Desktop DIED!!!!! I couldn't get it back up. I think I killed it by snapshotting my mgmt01 VM while it was on (lesson learned). I deleted CRD from my box and had to wait to reinstall it as I was in the middle of my firewall config
@@ -351,3 +377,7 @@ set firewall ipv4 name LAN-to-MGMT rule 30 protocol tcp
   * Once I got my LAN firewall rules configured I followed my [documentation from Lab 2](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#install-chrome-remote-desktop) and got it back up :)
   * <img width="1515" height="1033" alt="{15D85F5F-DFE7-4BB8-9FAD-6969ABBA6586}" src="https://github.com/user-attachments/assets/cf6f18b3-45fa-40d9-b259-bcff4e90b661" />
 ***
+#### Final Firewall Testing
+***
+#### Reflection
+Holy cow!!! So much vyos config that I was so sick of it by the end. Luckily, I have my config files if I ever need to do this again wink wink
