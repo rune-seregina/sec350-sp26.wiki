@@ -230,14 +230,13 @@ save
 #### Exporting Firewall Config
 * fw01:
   * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" \
-> /config/fw01-config-1.txt
+> /config/fw01-config-1.txt`
   * `set service ssh` (configure, commit, and save)
     * after transferring the file, turn ssh back off: `delete service ssh`
 * fw-mgmt
   *   * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" \
   * `set service ssh` (configure, commit, and save)
     * after transferring the file, turn ssh back off: `delete service ssh`
-> /config/fw-mgmt-config-1.txt
 * mgmt01:
   * `scp rune@172.16.150.2:/config/fw01-config-1.txt`
     * <img width="803" height="156" alt="image" src="https://github.com/user-attachments/assets/d25a1e32-ae1d-4cbf-b807-a58c4204f067" />
