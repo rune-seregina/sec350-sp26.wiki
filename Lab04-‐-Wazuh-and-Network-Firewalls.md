@@ -309,9 +309,13 @@ set firewall ipv4 name DMZ-to-LAN rule 1 state established
 set firewall zone LAN
 set firewall zone MGMT
 set firewall zone LAN member interface eth0
+set firewall zone MGMT member interface eth1
 set firewall ipv4 name LAN-to-MGMT default-action drop
 set firewall ipv4 name LAN-to-MGMT default-log 
+set firewall ipv4 name MGMT-to-LAN default-action drop
+set firewall ipv4 name MGMT-to-LAN default-log 
 set firewall zone MGMT from LAN firewall name LAN-to-MGMT
+set firewall zone LAN from MGMT firewall name MGMT-to-LAN
 ```
 * Allow 1514,1515 tcp from LAN to wazuh-rune
 ```
@@ -350,6 +354,8 @@ set firewall ipv4 name LAN-to-MGMT rule 1 state established
 ```
 * <img width="825" height="83" alt="image" src="https://github.com/user-attachments/assets/561c6881-6e5a-4aa3-bfda-c686ce0c46de" />
 #### Configuring MGMT-to-LAN
+* Default options
+```
 * Allows MGMT to initiate any connection to the LAN
 ```
 set firewall ipv4 name MGMT-to-LAN rule 10 description "Allow MGMT to LAN all connections"
