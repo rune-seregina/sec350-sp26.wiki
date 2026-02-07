@@ -10,16 +10,22 @@
     * [Testing Wazuh Logs](#testing-wazuh-logs)
   * 4.2 - Network Firewalls
     * [Prerequisites](#prerequisites)
-    * [Configuring fw01](configuring-fw01)
-    * [Create firewalls for WAN to DMZ and DMZ to WAN](#create-firewalls-for-WAN-to-DMZ-and-DMZ-to-WAN)
-    * [Assign Firewalls to Zones](#assign-firewalls-to-zones)
-    * [Attempt Connection From rw01-rune to web01-rune (should fail now)](#attempt-connection-from-rw01-rune-to-web01-rune-should-fail-now)
-    * [Allow HTTP inbound from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)](#allow-http-inbound--from-wan-to-web01-dmz-append-rule-10-to-wan-to-dmz-firewall)
-    * [Allowing Established Connections Back Out Again](#allowing-established-connections-back-out-again)
-    * [Test wget Again (should be successful)](#test-wget-again-should-be-successful)
-    * [DMZ and LAN Traffic Firewalls](#dmz-and-lan-traffic-firewalls)
-    * [Examining Wazuh Logs](#examining-wazuh-logs)
-    * [Allow Wazuh Agent Communications](#allowing-wazuh-agent-communications)
+    * [Configuring fw01](#configuring-fw01)
+      * [Create firewalls for WAN to DMZ and DMZ to WAN](#create-firewalls-for-WAN-to-DMZ-and-DMZ-to-WAN)
+      * [Assign Firewalls to Zones](#assign-firewalls-to-zones)
+      * [Attempt Connection From rw01-rune to web01-rune (should fail now)](#attempt-connection-from-rw01-rune-to-web01-rune-should-fail-now)
+      * [Allow HTTP inbound from WAN to web01 (DMZ) (append rule 10 to WAN-to-DMZ firewall)](#allow-http-inbound--from-wan-to-web01-dmz-append-rule-10-to-wan-to-dmz-firewall)
+      * [Allowing Established Connections Back Out Again](#allowing-established-connections-back-out-again)
+      * [Test wget Again (should be successful)](#test-wget-again-should-be-successful)
+      * [DMZ and LAN Traffic Firewalls](#dmz-and-lan-traffic-firewalls)
+      * [Examining Wazuh Logs](#examining-wazuh-logs)
+      * [Allow Wazuh Agent Communications](#allowing-wazuh-agent-communications)
+      * [Allowing Established Wazuh Traffic Back](#allowing-established-wazuh-traffic-back)
+      * [Configure LAN-to-WAN Firewall](#configuring-lan-to-wan-firewall)
+      * [Configure WAN-to-LAN Firewall](#configuring-wan-to-lan-firewall)
+      * [New Rule on LAN to DMZ Firewall](#new-rule-on-lan-to-dmz-firewall)
+      * [DMZ-to-LAN Allowing Traffic Back](#dmz-to-lan-allowing-traffic)
+    * [Configure fw-mgmt-rune](#configure-fw-mgmt-rune)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -163,8 +169,8 @@ configure
 set firewall http ipv4 name WAN-to-DMZ rule 10 description "Allow HTTP from WAN to web01"
 set firewall http ipv4 name WAN-to-DMZ rule 10 action accept
 set firewall http ipv4 name WAN-to-DMZ rule 10 destination address 172.16.50.3
-set firewall http ipv4 name WAN-to-DMZ rule 10 protocol tcp
 set firewall http ipv4 name WAN-to-DMZ rule 10 destination port 80
+set firewall http ipv4 name WAN-to-DMZ rule 10 protocol tcp
 commit
 save
 ```
@@ -223,8 +229,90 @@ set firewall zone DMZ from LAN firewall name LAN-to-DMZ
   * wazuh server expects clients to connect via tcp/1514 and tcp/1515
 ***
 #### Allow Wazuh Agent Communications
-* 
+* allow ports 1514, 1515 through DMZ-to-LAN firewall
+```
+configure
+set firewall ipv4 name DMZ-to-LAN rule 10 description "Allow Wazuh agent connections"
+set firewall ipv4 name DMZ-to-LAN rule 10 action accept
+set firewall ipv4 name DMZ-to-LAN rule 10 destination address 172.16.200.10
+set firewall ipv4 name DMZ-to-LAN rule 10 destination port 1514-1515
+set firewall ipv4 name DMZ-to-LAN rule 10 protocol tcp
+commit
+save
+```
+* <img width="590" height="143" alt="{FADAB8CF-9E62-4A44-959F-69A4F31AD070}" src="https://github.com/user-attachments/assets/f2608b7f-cd3a-484a-9a5a-e732c0e7e110" />
+***
+#### Allowing Established Wazuh Traffic Back
+* New LAN-to-DMZ rule allowing established connections back through
+```
+configure
+set firewall ipv4 name LAN-to-DMZ rule 1 description "Allow packets coming back from Wazuh to DMZ"
+set firewall ipv4 name LAN-to-DMZ rule 1 action accept
+set firewall ipv4 name LAN-to-DMZ rule 1 state established
+commit
+save
+```
+* <img width="924" height="213" alt="{4E2273F7-F1BF-41B7-A74C-855538405B83}" src="https://github.com/user-attachments/assets/6ca25f5b-fa47-4ea1-baa2-21b426ed7156" />
+***
+#### Configure LAN-to-WAN Firewall
+* Our LAN to WAN connection should have an "allow all" policy so that LAN clients can access internet resources
+```
+configure
+set firewall ipv4 name LAN-to-WAN default-action drop
+set firewall ipv4 name LAN-to-WAN default-log 
+set firewall zone WAN from LAN firewall name LAN-to-WAN
+set firewall ipv4 name LAN-to-WAN rule 1 description "Allow LAN to WAN all connections"
+set firewall ipv4 name LAN-to-WAN rule 1 action accept
+```
+* <img width="761" height="181" alt="{3E3397E6-C56D-4AF4-9590-4E5D221F0C57}" src="https://github.com/user-attachments/assets/661bd68c-28be-4350-a374-3aeae1566ab4" />
+***
+#### Configure WAN-to-LAN Firewall
+```
+configure
+set firewall ipv4 name WAN-to-LAN default-action drop
+set firewall ipv4 name WAN-to-LAN default-log 
+set firewall zone LAN from WAN firewall name LAN-to-WAN
+set firewall ipv4 name WAN-to-LAN rule 1 description "Allow packets coming back from WAN to LAN"
+set firewall ipv4 name LAN-to-WAN rule 1 action accept
+set firewall ipv4 name LAN-to-WAN rule 1 state established
+```
+* <img width="887" height="209" alt="{879C1F7F-C2CA-401A-940E-B79E69F7A9A2}" src="https://github.com/user-attachments/assets/76061961-b97c-4b40-a73b-8f3e2be6ff6c" />
+***
+#### New Rule on LAN to DMZ Firewall
+* Currently, no communication between LAN and DMZ. We want wks01 to be able to browse to web01 and we want mgmt01 to ssh into anything on the DMZ.
+```
+set firewall ipv4 name LAN-to-DMZ rule 20 description "Allow port 80 from LAN to web01-rune"
+set firewall ipv4 name LAN-to-DMZ rule 20 action accept
+set firewall ipv4 name LAN-to-DMZ rule 20 destination address 172.16.50.3
+set firewall ipv4 name LAN-to-DMZ rule 20 destination port 80
+set firewall ipv4 name LAN-to-DMZ rule 20 protocol tcp
+```
+* `show firewall ipv4 name LAN-to-DMZ`
+  * <img width="818" height="237" alt="{F59CA8A2-CD51-4162-99DA-36110A94A9D2}" src="https://github.com/user-attachments/assets/f832b779-d638-471e-9377-65dfbfd0c721" />
+```
+set firewall ipv4 name LAN-to-DMZ rule 21 description "Allow port 22 from mgmt01-rune to DMZ"
+set firewall ipv4 name LAN-to-DMZ rule 21 action accept
+set firewall ipv4 name LAN-to-DMZ rule 21 source address 172.16.150.10
+set firewall ipv4 name LAN-to-DMZ rule 21 destination port 22
+set firewall ipv4 name LAN-to-DMZ rule 21 protocol tcp
+```
+* `show firewall ipv4 name LAN-to-DMZ`
+  * <img width="822" height="216" alt="{0BA82C4A-2E22-4958-B1C5-5DED817C2EB2}" src="https://github.com/user-attachments/assets/1a0793c2-2741-4cc1-aa39-5f0a7d2bbfed" />
+***
+#### DMZ-to-LAN Allowing Traffic Back
+```
+set firewall ipv4 name DMZ-to-LAN rule 1 description "Allow traffic back from DMZ to LAN"
+set firewall ipv4 name DMZ-to-LAN rule 1 action accept
+set firewall ipv4 name DMZ-to-LAN rule 1 state established
+```
+* <img width="782" height="210" alt="{9D60F2FD-A8FB-49DA-9B43-05C257D88128}" src="https://github.com/user-attachments/assets/017f036d-d6fe-4394-befd-d1f9ba5e8e84" />
+***
+#### Configure fw-mgmt-rune
+***
 ***
 #### Troubleshooting
 * Chrome Remote Desktop DIED!!!!! I couldn't get it back up. I think I killed it by snapshotting my mgmt01 VM while it was on (lesson learned). I deleted CRD from my box and had to wait to reinstall it as I was in the middle of my firewall config
   * <img width="462" height="190" alt="{910232B4-0323-48EB-A2C5-0C597AE011DF}" src="https://github.com/user-attachments/assets/d11e3f3e-10b2-4aba-9430-ac31aabac545" />
+  * Once I got my LAN firewall rules configured I followed my [documentation from Lab 2](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#install-chrome-remote-desktop) and got it back up :)
+  * <img width="1515" height="1033" alt="{15D85F5F-DFE7-4BB8-9FAD-6969ABBA6586}" src="https://github.com/user-attachments/assets/cf6f18b3-45fa-40d9-b259-bcff4e90b661" />
+***
