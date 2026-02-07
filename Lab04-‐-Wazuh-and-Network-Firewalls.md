@@ -34,7 +34,7 @@
   * [Reflection](#reflection)
 ***
 #### Overview
-a
+In this lab we are going to manage traffic between the LAN, DMZ, WAN and MGMT networks by implementing Firewall functionality.
 ***
 #### IP Assignments
 * rw01-rune
