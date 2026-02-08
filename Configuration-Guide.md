@@ -109,6 +109,46 @@ sudo firewall-cmd --reload
 ```
 set system syslog remote 172.16.50.5 facility authpriv level info
 ```
+* [Creating and Linking Firewall Zones to Interfaces](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-fw01)
+```
+set firewall ipv4 name WAN-to-DMZ default-action drop
+set firewall ipv4 name DMZ-to-WAN default-action drop
+set firewall ipv4 name WAN-to-DMZ default-log 
+set firewall ipv4 name DMZ-to-WAN default-log
+
+set firewall zone WAN from DMZ firewall name DMZ-to-WAN 
+set firewall zone DMZ from WAN firewall name WAN-to-DMZ 
+```
+* Creating Firewall Rules
+  * Example:
+```
+set firewall ipv4 name DMZ-to-LAN rule 10 description "Allow Wazuh agent connections"
+set firewall ipv4 name DMZ-to-LAN rule 10 action accept
+set firewall ipv4 name DMZ-to-LAN rule 10 destination address 172.16.200.10
+set firewall ipv4 name DMZ-to-LAN rule 10 destination port 1514-1515
+set firewall ipv4 name DMZ-to-LAN rule 10 protocol tcp
+```
+  * preferred order: description > action accept > destination address > destination port > protocol > source destination > source port
+  * Example for allowing established connections back out:
+```
+set firewall ipv4 name DMZ-to-WAN rule 1 description "Allow packets coming back from DMZ to WAN"
+set firewall ipv4 name DMZ-to-WAN rule 1 action accept
+set firewall ipv4 name DMZ-to-WAN rule 1 state established
+```
+  * Fixing mistakes is easy. instead of set firewall, use delete firewall and be as specific as you need to. If I wanted to delete rule 20 I would do:
+    * `delete firewall ipv4 name DMZ-to-WAN rule 20`
+  * Or if I wanted to just delete my source address I would do:
+    * `delete firewall ipv4 name DMZ-to-WAN rule 20 source address 172.16.50.3`
+    * More resources:
+    * [Allowing HTTP inbound](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#allow-http-inbound--from-wan-to-web01-dmz-append-rule-10-to-wan-to-dmz-firewall)
+    * [Allowing Wazuh Agent Connections](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#allow-wazuh-agent-communications)
+    * [Allowing LAN clients to browse web01 in DMZ](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#new-rule-on-lan-to-dmz-firewall)
+    * [Allowing LAN to ssh to web91](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#new-rule-on-lan-to-dmz-firewall)
+    * [Allowing 1514-1515 tcp from LAN to Wazuh](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-lan-to-mgmt)
+    * [Allowing port 443 from mgmt01 to wazuh](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-lan-to-mgmt)
+    * [Allowing tcp from mgmt01 to wazuh](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-lan-to-mgmt)
+    * [Allowing MGMT to initiate any connection to LAN](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-mgmt-to-lan)
+    * [Allowing MGMT to initiate any connection to DMZ](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#configuring-mgmt-to-lan)
 ***
 #### rsyslog Guide
 * [Server Setup](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ#configuring-rsyslog-services-on-log01)
@@ -176,3 +216,7 @@ sudo systemctl restart rsyslog
 ***
 #### Key-Based SSH Authentication
 * [Key-Based SSH Authentication](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#key-based-ssh-authentication)
+***
+#### Wazuh Setup Guide
+* [Wazuh Installation](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#wazuh-installation)
+  * [Wazuh OSSEC Agent Guide](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#wazuh-ossec-agent-on-web01)
