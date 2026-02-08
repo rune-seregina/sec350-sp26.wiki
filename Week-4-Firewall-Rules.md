@@ -1,4 +1,4 @@
-# fw-01-rune
+# [fw-01-rune](https://github.com/rune-seregina/sec350-sp26/blob/main/week4-firewall-config/fw01-config-2.txt)
 * ## Basic info
   * ### Interfaces
     * eth0 - WAN - 10.0.17.127/24
@@ -98,19 +98,62 @@
         * action accept:
           * state established
 ***
-#### fw-mgmt
-* Basic info
-  * Interfaces
+# [fw-mgmt](https://github.com/rune-seregina/sec350-sp26/blob/main/week4-firewall-config/fw-mgmt-config-02.txt)
+* ## Basic info
+  * ### Interfaces
     * eth0 - LAN - 10.0.16.150.3/24
     * eth1 - MGMT - 172.16.200.2/28
-  * Gateway and DNS
+  * ### Gateway and DNS
     * Static Route: 0.0.0.0/0 next-hop 172.16.150.2
     * Name Server: 172.16.150.2
   * Users: vyos and rune
-* Routing
-  * DNS Forwarding
+* ## Routing
+  * ### DNS Forwarding
     * Listen Address: 172.16.200.2
     * Allow from: 172.16.200.0/28
-  * RIP
+  * ### RIP
     * Interface: eth0
     * Network: 72.16.200.0/28
+* ## Firewall Rules
+  * Zones:
+    * LAN: member eth0
+    * MGMT: member eth1
+  * ### LAN-to-MGMT
+    * default-action drop
+    * default-log
+    * zone: MGMT from LAN
+     * Rules:
+      * #### rule 1: "Allow traffic back from LAN to MGMT"
+        * action accept:
+          * state established
+      * #### rule 10: "Allow 1514,1515/tcp from LAN to wazuh-rune"
+        * action accept:
+          * destination address: 172.16.200.10
+          * destination port: 1514-1515
+          * protocol: tcp
+      * #### rule 20: "Allow 443/tcp from mgmt01-rune to wazuh-rune"
+        * action accept:
+          * destination address: 172.16.200.10
+          * destination port: 443
+          * protocol: tcp
+          * source address: 172.16.150.10
+      * #### rule 30: "Allow 22/tcp from mgmt01-rune to wazuh-rune"
+        * action accept:
+          * destination address: 172.16.200.10
+          * destination port: 22
+          * protocol: tcp
+          * source address: 172.16.150.10
+  * ### MGMT-to-LAN
+    * default-action drop
+    * default-log
+    * zone: LAN from MGMT
+     * Rules:
+      * #### rule 1: "Allow traffic back from MGMT to LAN"
+        * action accept:
+          * state established
+      * #### rule 10: "Allow MGMT to LAN all connections"
+        * action accept:
+          * destination address: 172.16.150.0/24
+      * #### rule 20: "Allow all MGMT to DMZ connections"
+        * action accept:
+          * destination address: 172.16.50.0/29
