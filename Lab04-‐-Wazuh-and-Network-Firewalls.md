@@ -376,17 +376,17 @@ set firewall ipv4 name MGMT-to-LAN rule 1 state established
 ```
 * <img width="815" height="82" alt="image" src="https://github.com/user-attachments/assets/f6ff9bb0-d79e-4f24-b3b0-0b240ec32951" />
 ***
-#### Troubleshooting
-* Chrome Remote Desktop DIED!!!!! I couldn't get it back up. I think I killed it by snapshotting my mgmt01 VM while it was on (lesson learned). I deleted CRD from my box and had to wait to reinstall it as I was in the middle of my firewall config
-  * <img width="462" height="190" alt="{910232B4-0323-48EB-A2C5-0C597AE011DF}" src="https://github.com/user-attachments/assets/d11e3f3e-10b2-4aba-9430-ac31aabac545" />
-  * Once I got my LAN firewall rules configured I followed my [documentation from Lab 2](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#install-chrome-remote-desktop) and got it back up :)
-  * <img width="1515" height="1033" alt="{15D85F5F-DFE7-4BB8-9FAD-6969ABBA6586}" src="https://github.com/user-attachments/assets/cf6f18b3-45fa-40d9-b259-bcff4e90b661" />
-***
 #### Final Firewall Testing
 * `Invoke-WebRequest`, ping to mgmt01-rune, and ping from champlain.edu from mgmt02-rune (champlain.edu should fail)
   * <img width="622" height="509" alt="image" src="https://github.com/user-attachments/assets/ef4ff863-2202-40b4-98df-01e1765f0b31" />
 * Access wazuh-rune from mgmt01-rune
   * <img width="1264" height="597" alt="image" src="https://github.com/user-attachments/assets/c32f1e4e-7c9a-4283-91e8-a41d8b0b836f" />
+***
+#### Troubleshooting
+* Chrome Remote Desktop DIED!!!!! I couldn't get it back up. I think I killed it by snapshotting my mgmt01 VM while it was on (lesson learned). I deleted CRD from my box and had to wait to reinstall it as I was in the middle of my firewall config
+  * <img width="462" height="190" alt="{910232B4-0323-48EB-A2C5-0C597AE011DF}" src="https://github.com/user-attachments/assets/d11e3f3e-10b2-4aba-9430-ac31aabac545" />
+  * Once I got my LAN firewall rules configured I followed my [documentation from Lab 2](https://github.com/rune-seregina/sec350-sp26/wiki/Lab02-%E2%80%90-Timezones-&-Logging#install-chrome-remote-desktop) and got it back up :)
+  * <img width="1515" height="1033" alt="{15D85F5F-DFE7-4BB8-9FAD-6969ABBA6586}" src="https://github.com/user-attachments/assets/cf6f18b3-45fa-40d9-b259-bcff4e90b661" />
 ***
 #### Reflection
 Holy cow!!! So much vyos config that I was so sick of it by the end. Luckily, I have my config files if I ever need to do this again wink wink
