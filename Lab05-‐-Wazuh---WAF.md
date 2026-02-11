@@ -7,6 +7,7 @@
   * [Checking Firewall Rules for web01 Software Add](checking-firewall-rules-for-web01-software-add)
   * [Add mod_security to web01-rune](#add-mod_security-to-web01-rune)
   * [Download a PHP Webshell](#download-a-php-webshell)
+  * [Try to Access /etc/passwd](#try-to-access-etcpasswd)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -96,8 +97,19 @@ set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.3
   * <img width="868" height="353" alt="{2E6D0C5B-FD33-4FF7-BA22-16F25CC5E683}" src="https://github.com/user-attachments/assets/07e6d4dc-dcc5-4228-a3b2-d87f60242008" />
 * Check error logs on web01
   * <img width="1369" height="484" alt="{931722E6-5824-43C4-A656-7C7058C2A9CD}" src="https://github.com/user-attachments/assets/e4635b05-ad18-4b3e-ac3d-387db3e66917" />
-
+***
+#### Try to Access /etc/passwd
+* Try to access on rw01
+  * <img width="583" height="194" alt="image" src="https://github.com/user-attachments/assets/d0eb104a-07ba-49c5-9b49-e86ece0808d2" />
+* View web01 logs
+  * <img width="933" height="332" alt="image" src="https://github.com/user-attachments/assets/d3360762-47a8-48fd-abde-50ea1af25e36" />
+* View wazuh logs
+  * <img width="946" height="379" alt="image" src="https://github.com/user-attachments/assets/fa60aafd-c05c-401e-ab1b-e0b0d01888c9" />
+  * <img width="955" height="415" alt="image" src="https://github.com/user-attachments/assets/9d863c8b-ff74-47da-afb3-bbc10deb1f66" />
 ***
 #### Troubleshooting
 * Likely because I shutdown my PC to snapshot, rw01 did not retain a static route to web01 and was giving me errors. Luckily it was a quick fix and I found the command to restate the static route and restart network manager in [Lab 01](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ#testing-httpd-on-web01-from-rw01)
 * The lab instructions were MEAN and didn't say that I needed to download ifconfig on web01 before removing rule 999. Easy fix though, just remade rule 999 to install ifconfig and then removed it again.
+***
+#### Reflection
+* Nice easy lab break after the massive firewall config from last week :)
