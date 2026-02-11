@@ -24,7 +24,7 @@
       * [Configure LAN-to-WAN Firewall](#configuring-lan-to-wan-firewall)
       * [Configure WAN-to-LAN Firewall](#configuring-wan-to-lan-firewall)
       * [New Rule on LAN to DMZ Firewall](#new-rule-on-lan-to-dmz-firewall)
-      * [DMZ-to-LAN Allowing Traffic Back](#dmz-to-lan-allowing-traffic)
+      * [DMZ-to-LAN Allowing Traffic Back](#dmz-to-lan-allowing-traffic-back)
     * [Configure fw-mgmt-rune](#configure-fw-mgmt-rune)
       * [Configuring LAN-to-MGMT](#configuring-lan-to-mgmt)
       * [Configuring MGMT-to-LAN](#configuring-mgmt-to-lan)
