@@ -67,7 +67,7 @@ Even with strict firewall rules now in place, rw01 has too much information abou
   * Gateway: 172.16.50.2/29 (fw01 DMZ gateway)
 ***
 #### Network Diagram
-* <img width="1070" height="780" alt="image" src="https://github.com/user-attachments/assets/018bd6f3-f237-4ad0-b073-d767e012ba18" />
+* <img width="940" height="699" alt="{0B21A44F-9895-47BD-8A97-42581A676921}" src="https://github.com/user-attachments/assets/05b1111a-c9cf-4b63-8f4c-1ff22236c403" />
 ***
 #### Remove Static Route
 * `sudo ip route del 172.16.50.0/29`
