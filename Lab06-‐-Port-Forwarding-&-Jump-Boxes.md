@@ -9,7 +9,8 @@
   * [Jump Box](#jump-box)
   * [Firewalls and SSH](#firewalls-and-ssh)
   * [Passwordless User](#passwordless-user)
-  * [Port Forward to Jump](#port-forward-to-jump
+  * [Port Forward to Jump](#port-forward-to-jump)
+  * [Wazuh Agent on Jump](#wazuh-agent-on-jump)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -95,10 +96,6 @@ set nat destination rule 10 translation port 80
     * `passwd`
   * add new user
     * `sudo adduser rune`
-  * make user a sudo user
-    * `sudo usermod -aG sudo rune`
-  * change to new user
-    * `su rune`
   * change hostname
     * `sudo hostnamectl set-hostname rw01-rune`
     * `sudo vi /etc/hosts`
@@ -120,6 +117,10 @@ set nat destination rule 10 translation port 80
 * Key generation on rw01
   * `ssh-keygen -t ed25519 -f ~/keys/jump_access_key -C "rw01-to-jump access key"`
   * <img width="493" height="238" alt="{1CE07DDC-8A37-4B7A-86EC-BFDB9FA1DBF2}" src="https://github.com/user-attachments/assets/ae27a186-12c5-4962-adec-7822d9642bc9" />
+* add to ssh-agent
+  * `eval "$(ssh-agent -s)"`
+  * `ssh-add jump_access_key`
+    * <img width="408" height="47" alt="{C1335AD9-54F3-4756-8F25-B16CC85701FA}" src="https://github.com/user-attachments/assets/9ba5a5e2-66cd-4f22-9566-0385e92965de" />
 * Copy to jump
   * using CRD and SSH on mgmt01 since there is no longer a route from rw01 to DMZ
   * `mkdir ~/.ssh`
@@ -129,3 +130,43 @@ set nat destination rule 10 translation port 80
   * `sudo chmod 600 /home/rune/.ssh/authorized_keys`
 ***
 #### Port Forward to Jump
+* Create a port forward for tcp/22 on the firewall and have it redirected to jump
+```
+set nat destination rule 20 description "SSH -> JUMP NAT"
+set nat destination rule 20 destination port 22
+set nat destination rule 2 inbound-interface name eth0
+set nat destination rule 20 protocol tcp
+set nat destination rule 20 translation address 172.16.50.4
+set nat destination rule 20 translation port 22
+```
+  * <img width="414" height="215" alt="{FA34FA34-C722-406C-A10D-E45081E5DB24}" src="https://github.com/user-attachments/assets/482585f0-1ff8-485c-8e52-f149cc1193c1" />
+* Adjust WAN-TO-DMZ to allow SSH from WAN into jump
+  * <img width="529" height="131" alt="{E50B37C0-C10A-40BD-B7CA-83634801EA7E}" src="https://github.com/user-attachments/assets/7e12a2dd-0458-4370-9d43-cc94d6adba38" />
+  * make sure traffic is allowed back
+    * <img width="500" height="146" alt="{6042F9DA-C0D0-483E-8733-F93579638A00}" src="https://github.com/user-attachments/assets/71dd4e87-1039-44a5-831f-45d387ffcfc0" />
+* Voila
+  * <img width="837" height="511" alt="{82E88F14-3436-4F4B-8A9B-E4C9911641CB}" src="https://github.com/user-attachments/assets/65e9f15d-81a3-4ced-9dc7-f8c63ddd03f4" />
+***
+#### Create Account for Internal Admin
+* `adduser rune-admin`
+* `usermod -aG sudo rune-admin`
+***
+#### Wazuh Agent on Jump
+* mgmt01
+  * `wget https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.7.5-1_amd64.deb`
+  * `scp wazuh-agent_4.7.5-1_amd64.deb rune-admin@172.16.50.4:/home/rune-admin/`
+* jump
+  * `sudo dpkg -i wazuh-agent_4.7.5-1_amd64.deb`
+  * `sudo apt-get install -f`
+  * `sudo nano /var/ossec/etc/ossec.conf`
+    * add manager address of 172.16.200.10
+    * <img width="292" height="89" alt="{0FDCB423-2C24-4B94-9F84-E0AA6615CD1E}" src="https://github.com/user-attachments/assets/d05f5b83-ac35-4c62-bf89-f6dddbf6a2a7" />
+  * `sudo systemctl enable wazuh-agent && `sudo systemctl start wazuh-agent && `sudo systemctl status wazuh-agent`
+    * <img width="756" height="366" alt="{EF769DFA-A998-4E4E-9E9C-C3EBB1B439ED}" src="https://github.com/user-attachments/assets/194d989b-d219-4ba4-a3d1-7cbe77c6a2b3" />
+***
+#### Troubleshooting
+* I made rune a privileged user on jump-rune at first because I did not realize I was making an unprivileged ssh user and a privileged admin account, so I demoted rune (rip) and made rune-admin.
+  * `sudo deluser rune sudo`
+***
+#### Reflection
+Honestly, pretty fun lab! None of the concepts were super new but still took some research and figuring out but everything overall went pretty smoothly.
