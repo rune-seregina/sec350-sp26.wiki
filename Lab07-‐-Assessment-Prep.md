@@ -88,3 +88,11 @@ Tasks for Assessment Prep Specifically
     * Not sure what happened there... but it worked!
 * [fw01 week 7 config](https://github.com/rune-seregina/sec350-sp26/blob/main/week7firewallconfig/fw01-config-3.txt)
 ***
+#### nginx
+* Since we need to install a new web server, I temporarily changed my firewall rules to allow for software add.
+  * [Rule Documentation](https://github.com/rune-seregina/sec350-sp26/wiki/Lab05-%E2%80%90-Wazuh---WAF#checking-firewall-rules-for-web01-software-add)
+```
+set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software updates"
+set firewall ipv4 name DMZ-to-WAN rule 999 action accept
+set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.3
+```
