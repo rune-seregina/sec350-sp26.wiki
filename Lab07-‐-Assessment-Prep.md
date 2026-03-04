@@ -1,8 +1,8 @@
 **Table of Contents**
 * Intro
   * [Overview](#overview)
-  * [IP Assignments](#ip-assignments)
-  * [Network Diagram](#network-diagram)
+  * [IP Assignments](#ip-assignments-for-machines-staying)
+  * [Network Diagram to Be](#network-diagram-to-be)
 * Technical Content
   * [Uploading Current fw01-config for edge01](#uploading-current-fw01-config-for-edge01)
 * Conclusion
@@ -29,7 +29,7 @@ Research tasks for the assessment include:
 * Deleting agents from Wazuh
 * Passwordless login from Windows to Linux
 
-Tasks for Assessment Prep Specifically
+Tasks for this assessment prep:
 * Backing up fw01 configuration commands
 * nginx web server, nginx dhcp server
 * ssh practice using wks1
@@ -67,7 +67,7 @@ Tasks for Assessment Prep Specifically
   * 172.16.50.4/29 
   * Gateway: 172.16.50.2/29 (fw01 DMZ gateway)
 ***
-#### Network Diagram
+#### Network Diagram to Be
 * <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
 ***
 #### Uploading Current fw01-config for edge01
