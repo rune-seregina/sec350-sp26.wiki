@@ -9,3 +9,4 @@ Students will examine network-based threats, whether originating from the Intern
 * [Lab03 - Segmentation](https://github.com/rune-seregina/sec350-sp26/wiki/Lab03-%E2%80%90-Segmentation)
 * [Lab04 - Wazuh and Network Firewalls](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls)
 * [Lab05 ‐ Wazuh WAF](https://github.com/rune-seregina/sec350-sp26/wiki/Lab05-%E2%80%90-Wazuh---WAF)
+* [Lab06 - Port Forwarding & Jump Boxes](https://github.com/rune-seregina/sec350-sp26/wiki/Lab06-%E2%80%90-Port-Forwarding-&-Jump-Boxes)
