@@ -86,4 +86,5 @@ Tasks for Assessment Prep Specifically
     * `sudo chown -R rune:rune .`
     * <img width="563" height="133" alt="{AACCE81F-61EC-4D16-9F20-5FCF5C6E9B50}" src="https://github.com/user-attachments/assets/face4781-6d34-451d-99df-5dfbd2182b18" />
     * Not sure what happened there... but it worked!
+* [fw01 week 7 config](https://github.com/rune-seregina/sec350-sp26/blob/main/week7firewallconfig/fw01-config-3.txt)
 ***
