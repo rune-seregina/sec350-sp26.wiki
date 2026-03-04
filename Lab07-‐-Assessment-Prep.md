@@ -1,0 +1,89 @@
+**Table of Contents**
+* Intro
+  * [Overview](#overview)
+  * [IP Assignments](#ip-assignments)
+  * [Network Diagram](#network-diagram)
+* Technical Content
+  * [Uploading Current fw01-config for edge01](#uploading-current-fw01-config-for-edge01)
+* Conclusion
+  * [Troubleshooting](#troubleshooting)
+  * [Reflection](#reflection)
+***
+#### Overview
+In two weeks, several systems from my environment will be removed. These include:
+* rw01
+* fw01
+* web01
+New issued machines will be:
+* traveler (same IP as rw01)
+* edge01 (same config as fw01)
+* web01 (replaced with nginx server)
+* dhcp (DHCP server in the LAN)
+
+Research tasks for the assessment include:
+
+* DHCP on Ubuntu
+* Nginx Web Server on Ubuntu
+* Deleting agents from Wazuh
+* Passwordless login from Windows to Linux
+
+Tasks for Assessment Prep Specifically
+* Backing up fw01 configuration commands
+* nginx web server, nginx dhcp server
+* ssh practice using wks1
+* Create overall assessment plan
+***
+#### IP Assignments (for machines staying)
+* mgmt01-rune
+  * Management system
+  * Ubuntu Linux
+  * 172.16.150.10/24
+  * Gateway: 172.16.150.2/24 (fw01 LAN gateway)
+* wks01-rune
+  * Windows typical client VM 
+  * Windows 10
+  * 172.16.150.50
+  * Gateway: 172.16.150.2/24 (fw01 LAN gateway)
+* fw-mgmt-rune
+  * Firewall between LAN and MGMT
+  * vyos
+  * LAN (eth0): 172.16.150.3/24
+  * MGMT (eth1): 172.16.200.2/28
+* mgmt02-rune
+  * LAN Management System
+  * Windows Server 2019
+  * 172.16.200.11/28
+  * Gateway: 172.16.200.2/28 (fw-mgmt MGMT gateway)
+* wazuh-rune
+  * Ubuntu server, taking over log01
+  * Ubuntu Linux
+  * 172.16.200.10/28
+  * Gateway: 172.16.200.2/28 (fw-mgmt MGMT gateway)
+* jump-rune
+  * Jump box - initial access point for remote administration
+  * Ubuntu Linux
+  * 172.16.50.4/29 
+  * Gateway: 172.16.50.2/29 (fw01 DMZ gateway)
+***
+#### Network Diagram
+* <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
+***
+#### Uploading Current fw01-config for edge01
+* Added mgmt01 listen address on fw01 (should've done this a long time ago lol)
+  * `set service ssh listen-address 172.16.140.10` (commit & save)
+* SSH from mgmt01 to fw01
+  * `ssh rune@172.16.150.2`
+  * copy config command from [Exporting Firewall Config](https://github.com/rune-seregina/sec350-sp26/wiki/Lab03-%E2%80%90-Segmentation#exporting-firewall-config)
+  * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" > /config/fw01-config-3.txt`
+  * `exit`
+  * `scp rune@172.16.150.2:/config/fw01-config-3.txt .`
+* GitHub was SO MAD at me at this point
+  * I couldn't remember which user I had set up my SSH key with
+  * turned out to be user `rune`
+  * kept getting error:
+    * <img width="934" height="81" alt="{D3044526-BC13-4704-B873-A452CC18353B}" src="https://github.com/user-attachments/assets/15e04b07-0b89-427e-985f-2c1b46820735" />
+  * "Permission Denied" told me it was a permissions issue
+    * `sudo chown -R rune:rune .`
+    * <img width="563" height="133" alt="{AACCE81F-61EC-4D16-9F20-5FCF5C6E9B50}" src="https://github.com/user-attachments/assets/face4781-6d34-451d-99df-5dfbd2182b18" />
+    * Not sure what happened there... but it worked!
+***
