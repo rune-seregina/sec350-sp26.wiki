@@ -5,6 +5,7 @@
   * [Network Diagram to Be](#network-diagram-to-be)
 * Technical Content
   * [Uploading Current fw01-config for edge01](#uploading-current-fw01-config-for-edge01)
+  * [nginx on jump](#nginx-on-jump)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -90,11 +91,19 @@ Tasks for this assessment prep:
     * Not sure what happened there... but it worked!
 * [fw01 week 7 config](https://github.com/rune-seregina/sec350-sp26/blob/main/week7firewallconfig/fw01-config-3.txt)
 ***
-#### nginx
-* Since we need to install a new web server, I temporarily changed my firewall rules to allow for software add.
+#### nginx on jump
+* Since I need to install a new web server, I temporarily changed my firewall rules to allow for software add.
   * [Rule Documentation](https://github.com/rune-seregina/sec350-sp26/wiki/Lab05-%E2%80%90-Wazuh---WAF#checking-firewall-rules-for-web01-software-add)
 ```
 set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software updates"
 set firewall ipv4 name DMZ-to-WAN rule 999 action accept
-set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.3
+set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
 ```
+* <img width="763" height="137" alt="image" src="https://github.com/user-attachments/assets/1a5fc4e0-e386-4219-8ae4-5518dd77b021" />
+* Even after doing this I was struggling with connectivity :(
+  * Made sure DMZ-to-WAN was working "allow traffic back" was working
+    * <img width="782" height="124" alt="image" src="https://github.com/user-attachments/assets/65960d26-2f00-4ac1-83b7-386930a8ef51" />
+  * Made sure jump had connectivity to the firewall
+    * <img width="395" height="69" alt="image" src="https://github.com/user-attachments/assets/4d781e8e-3b50-47c3-8ced-c28a2f8eb2fc" />
+  * Looked at vyos logs
+    * <img width="924" height="152" alt="image" src="https://github.com/user-attachments/assets/c724eb53-bb6d-4f0d-b467-6fa857f36b34" />
