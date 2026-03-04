@@ -14,7 +14,9 @@ In two weeks, several systems from my environment will be removed. These include
 * rw01
 * fw01
 * web01
+
 New issued machines will be:
+
 * traveler (same IP as rw01)
 * edge01 (same config as fw01)
 * web01 (replaced with nginx server)
