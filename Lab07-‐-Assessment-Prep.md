@@ -80,15 +80,13 @@ Tasks for this assessment prep:
   * `show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack" > /config/fw01-config-3.txt`
   * `exit`
   * `scp rune@172.16.150.2:/config/fw01-config-3.txt .`
-* GitHub was SO MAD at me at this point
-  * I couldn't remember which user I had set up my SSH key with
-  * turned out to be user `rune`
-  * kept getting error:
-    * <img width="934" height="81" alt="{D3044526-BC13-4704-B873-A452CC18353B}" src="https://github.com/user-attachments/assets/15e04b07-0b89-427e-985f-2c1b46820735" />
-  * "Permission Denied" told me it was a permissions issue
-    * `sudo chown -R rune:rune .`
-    * <img width="563" height="133" alt="{AACCE81F-61EC-4D16-9F20-5FCF5C6E9B50}" src="https://github.com/user-attachments/assets/face4781-6d34-451d-99df-5dfbd2182b18" />
-    * Not sure what happened there... but it worked!
+* GitHub add
+  * `mkdir sec335-sp26/week7config`
+  * `sudo cp fw01-config-3.txt sec335-sp26/week7config`
+  * `git pull`
+  * `git add .`
+  * `git commit -m "week 7 firewall config`
+  * `git push`
 * [fw01 week 7 config](https://github.com/rune-seregina/sec350-sp26/blob/main/week7firewallconfig/fw01-config-3.txt)
 ***
 #### nginx on jump
@@ -99,11 +97,25 @@ set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software u
 set firewall ipv4 name DMZ-to-WAN rule 999 action accept
 set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
 ```
-* <img width="763" height="137" alt="image" src="https://github.com/user-attachments/assets/1a5fc4e0-e386-4219-8ae4-5518dd77b021" />
-* Even after doing this I was struggling with connectivity :(
-  * Made sure DMZ-to-WAN was working "allow traffic back" was working
-    * <img width="782" height="124" alt="image" src="https://github.com/user-attachments/assets/65960d26-2f00-4ac1-83b7-386930a8ef51" />
-  * Made sure jump had connectivity to the firewall
-    * <img width="395" height="69" alt="image" src="https://github.com/user-attachments/assets/4d781e8e-3b50-47c3-8ced-c28a2f8eb2fc" />
-  * Looked at vyos logs
-    * <img width="924" height="152" alt="image" src="https://github.com/user-attachments/assets/c724eb53-bb6d-4f0d-b467-6fa857f36b34" />
+* <img width="544" height="98" alt="image" src="https://github.com/user-attachments/assets/d1b98458-839b-4939-b6b5-be920f971dfc" />
+***
+#### Troubleshooting
+* GitHub decided it couldn't pull my GitHub because of permissions issues during the firewall config push.
+  * I couldn't remember which user I had set up my SSH key with
+  * turned out to be user `rune`
+  * kept getting error:
+    * <img width="934" height="81" alt="{D3044526-BC13-4704-B873-A452CC18353B}" src="https://github.com/user-attachments/assets/15e04b07-0b89-427e-985f-2c1b46820735" />
+  * "Permission Denied" told me it was a permissions issue
+    * `sudo chown -R rune:rune .`
+    * <img width="563" height="133" alt="{AACCE81F-61EC-4D16-9F20-5FCF5C6E9B50}" src="https://github.com/user-attachments/assets/face4781-6d34-451d-99df-5dfbd2182b18" />
+    * Not sure what happened there... but it worked!
+* I'm so silly but I fat-fingered the IP address for jump when making the temp firewall rule to install nginx and tried to hard to troubleshoot it before realizing
+  * * <img width="763" height="137" alt="image" src="https://github.com/user-attachments/assets/1a5fc4e0-e386-4219-8ae4-5518dd77b021" />
+  * Even after doing this I was struggling with connectivity :(
+    * Made sure DMZ-to-WAN was working "allow traffic back" was working
+      * <img width="782" height="124" alt="image" src="https://github.com/user-attachments/assets/65960d26-2f00-4ac1-83b7-386930a8ef51" />
+    * Made sure jump had connectivity to the firewall
+      * <img width="395" height="69" alt="image" src="https://github.com/user-attachments/assets/4d781e8e-3b50-47c3-8ced-c28a2f8eb2fc" />
+    * Looked at vyos logs
+      * <img width="924" height="152" alt="image" src="https://github.com/user-attachments/assets/c724eb53-bb6d-4f0d-b467-6fa857f36b34" />
+  * Oh... I'm silly... my rule is just wrong
