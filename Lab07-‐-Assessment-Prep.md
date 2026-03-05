@@ -6,6 +6,7 @@
 * Technical Content
   * [Uploading Current fw01-config for edge01](#uploading-current-fw01-config-for-edge01)
   * [nginx on jump](#nginx-on-jump)
+  * [Ubuntu DHCP Server on jump](#ubuntu-dhcp-server-on-jump)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -97,7 +98,29 @@ set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software u
 set firewall ipv4 name DMZ-to-WAN rule 999 action accept
 set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
 ```
-* <img width="544" height="98" alt="image" src="https://github.com/user-attachments/assets/d1b98458-839b-4939-b6b5-be920f971dfc" />
+  * <img width="544" height="98" alt="image" src="https://github.com/user-attachments/assets/d1b98458-839b-4939-b6b5-be920f971dfc" />
+* Installing nginx
+  * `sudo apt update`
+  * `sudo apt install nginx`
+  * `cd /var/www/html`
+  * edit the index.html file found there
+    * `sudo nano index.nginx-debian.html`
+    * <img width="300" height="128" alt="image" src="https://github.com/user-attachments/assets/fc594ba6-63d6-4517-82c7-8d79ae8b757d" />
+* Delete temp rule 999 from DMZ-to-LAN
+  * `delete firewall ipv4 name DMZ-to-WAN rule 999
+* LAN-to-DMZ firewall rule
+  * port 80 is allowed for web01, but I need to allow port 80 on jump now as well
+```
+set firewall ipv4 name LAN-to-DMZ rule 30 description "Allow port 80 from LAN to jump-rune"
+set firewall ipv4 name LAN-to-DMZ rule 30 action accept
+set firewall ipv4 name LAN-to-DMZ rule 30 destination address 172.16.50.4
+set firewall ipv4 name LAN-to-DMZ rule 30 destination port 80
+set firewall ipv4 name LAN-to-DMZ rule 30 protocol tcp
+```
+  * <img width="521" height="131" alt="image" src="https://github.com/user-attachments/assets/0563e08e-c440-4cfe-a77e-866dbab6eecb" />
+* <img width="481" height="181" alt="image" src="https://github.com/user-attachments/assets/013d1576-8df9-441f-86c9-588067c0b685" />
+***
+#### Ubuntu DHCP Server on jump
 ***
 #### Troubleshooting
 * GitHub decided it couldn't pull my GitHub because of permissions issues during the firewall config push.
@@ -119,3 +142,5 @@ set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
     * Looked at vyos logs
       * <img width="924" height="152" alt="image" src="https://github.com/user-attachments/assets/c724eb53-bb6d-4f0d-b467-6fa857f36b34" />
   * Oh... I'm silly... my rule is just wrong
+***
+#### Reflection
