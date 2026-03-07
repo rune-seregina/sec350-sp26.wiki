@@ -121,6 +121,31 @@ set firewall ipv4 name LAN-to-DMZ rule 30 protocol tcp
 * <img width="481" height="181" alt="image" src="https://github.com/user-attachments/assets/013d1576-8df9-441f-86c9-588067c0b685" />
 ***
 #### Ubuntu DHCP Server on jump
+* Re-add rule 999 on fw01
+```
+set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software updates"
+set firewall ipv4 name DMZ-to-WAN rule 999 action accept
+set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
+```
+* I followed [this guide](https://medium.com/@sydasif78/setting-up-a-dhcp-server-on-ubuntu-a-guide-for-network-engineer-d620c5d7afb2)
+  * `sudo apt install isc-dhcp-server`
+  * `sudo systemctl status isc-dhcp-server`
+  * `sudo mv /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.orig`
+  * `sudo nano /etc/dhcp/dhcpd.conf`
+```
+default-lease-time 43200;
+max-lease-time 86400;
+option subnet-mask 255.255.255.0;
+option broadcast-address 172.16.150.0;
+option domain-name "rune.lan";
+authoritative;
+subnet 172.16.150.0 netmask 255.255.255.0 {
+  range 172.16.150.100 192.168.100.200;
+  option routers 192.168.100.1;
+  option domain-name-servers 192.168.100.1;
+}
+```
+* <img width="635" height="283" alt="image" src="https://github.com/user-attachments/assets/f9ddd68a-2cbd-439d-98f4-34d7b0548fd1" />
 ***
 #### Troubleshooting
 * GitHub decided it couldn't pull my GitHub because of permissions issues during the firewall config push.
