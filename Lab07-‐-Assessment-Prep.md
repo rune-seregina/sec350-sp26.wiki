@@ -7,6 +7,7 @@
   * [Uploading Current fw01-config for edge01](#uploading-current-fw01-config-for-edge01)
   * [nginx on jump](#nginx-on-jump)
   * [Ubuntu DHCP Server on jump](#ubuntu-dhcp-server-on-jump)
+  * [SSH Keys Between Windows and Linux](#ssh-keys-between-windows-and-linux)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -163,6 +164,28 @@ subnet 172.16.150.0 netmask 255.255.255.0 {
   * run `netsh int ip reset` and `netsh winsock reset` and reboot Windows (see [troubleshooting](#troubleshooting))
   * <img width="387" height="114" alt="{9CAA2685-C9DB-4D80-A252-CB2EBEBC3C97}" src="https://github.com/user-attachments/assets/f7c8e2e7-f444-4632-b29b-264dd9e28fcd" />
 ***
+#### SSH Keys Between Windows and Linux
+* SSH from mgmt01 to wazuh
+* Generate Key in PowerShell
+  * `ssh-keygen -t ed25519 -f C:\Users\rune\.ssh\wazuh_access_key -C "mgmt02-to-wazuh access key"`
+  * set a passphrase
+  * <img width="523" height="248" alt="{2AC71731-DD8A-403B-869C-FDC56C147BBE}" src="https://github.com/user-attachments/assets/1139c82c-5312-4493-8402-148dab736d60" />
+* Add key to SSH Agent
+  * `sc.exe config ssh-agent start= demand`
+  * `sc.exe start ssh-agent`
+  * `sc.exe query ssh-agent`
+  * `ssh-add C:\Users\rune\.ssh\wazuh_access_key`
+    * <img width="474" height="339" alt="{AC6377DD-606D-493D-B370-BEB2EC121F5F}" src="https://github.com/user-attachments/assets/96980453-feab-4986-8f4a-2f904ea097ea" />
+* Add key to wazuh
+  * `Get-Content C:\Users\rune\.ssh\wazuh_access_key`
+  * `ssh rune@172.16.200.10`
+  * `nano ~/.ssh/authorized_keys
+    * paste key
+      * <img width="662" height="54" alt="{8A9B9189-EA28-4ACF-835E-BA9FC6A11851}" src="https://github.com/user-attachments/assets/630691d8-4ba4-4061-9f94-5d4b6c47b8b4" />
+* `ssh -i C:\Users\rune\.ssh\wazuh_access_key rune@172.16.200.10`
+  * <img width="697" height="385" alt="{00030A13-C7EF-42F6-B447-8A31B8999072}" src="https://github.com/user-attachments/assets/a7a32c1d-6b26-45f9-9f99-6294026e21c9" />
+
+***
 #### Troubleshooting
 * GitHub decided it couldn't pull my GitHub because of permissions issues during the firewall config push.
   * I couldn't remember which user I had set up my SSH key with
@@ -188,5 +211,7 @@ subnet 172.16.150.0 netmask 255.255.255.0 {
   * <img width="812" height="201" alt="{5A5E3915-3C9C-4105-BC21-2EA30FB07BEA}" src="https://github.com/user-attachments/assets/460d8fb2-f147-4cd5-9dac-9e7e64c755ae" />
   * Fix: run `netsh int ip reset` and `netsh winsock reset` and reboot Windows
     * <img width="425" height="355" alt="{AA9CA103-743E-4D89-8CA3-F0BDFC7CBE19}" src="https://github.com/user-attachments/assets/022354d2-d1a6-4d32-912d-579ced6a2e59" />
+* Holy balls Windows FOUGHT ME about SSH keys. genuinely still don't know what the issue was it kept giving me permissions errors for a key I made natively in Windows that should not have had permissions errors. Then I made sure the permissions errors were fixed and accurate and it still said my permissions were too tight. And then it said my private key format was wrong but no it was not??? I reverted my snapshot and tried it again and it worked just fine.
 ***
 #### Reflection
+:((( Ugh this lab was ANNOYING so much random troubleshooting either due to my own fault or random issues that I still don't understand why they happened. I do feel more prepared for the assessment tho which is all I can ask for.
