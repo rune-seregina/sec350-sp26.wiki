@@ -127,6 +127,12 @@ set firewall ipv4 name DMZ-to-WAN rule 999 description "Temp rule for software u
 set firewall ipv4 name DMZ-to-WAN rule 999 action accept
 set firewall ipv4 name DMZ-to-WAN rule 999 source address 172.16.50.4
 ```
+* Change network adapter to be on the LAN
+  * `sudo nano /etc/netplan/50-cloud-init.yaml`
+  * new address: 172.16.150.4/24
+  * <img width="710" height="270" alt="{7A62F4B5-1EE8-4FFE-831C-BFACE0D43548}" src="https://github.com/user-attachments/assets/875e24cc-18ed-41b4-8d0b-eea0c2694b64" />
+  * `sudo netplan apply`
+  * <img width="673" height="189" alt="{0B5451A6-7A61-4126-9B14-CE12778456A7}" src="https://github.com/user-attachments/assets/617678bc-5592-4d60-a752-c290123cffd9" />
 * I followed [this guide](https://medium.com/@sydasif78/setting-up-a-dhcp-server-on-ubuntu-a-guide-for-network-engineer-d620c5d7afb2)
   * `sudo apt install isc-dhcp-server`
   * `sudo systemctl status isc-dhcp-server`
@@ -140,12 +146,22 @@ option broadcast-address 172.16.150.0;
 option domain-name "rune.lan";
 authoritative;
 subnet 172.16.150.0 netmask 255.255.255.0 {
-  range 172.16.150.100 192.168.100.200;
-  option routers 192.168.100.1;
-  option domain-name-servers 192.168.100.1;
+  range 172.16.150.100 172.16.150.150;
+  option routers 172.16.150.2;
+  option domain-name-servers 172.16.150.2;
 }
 ```
-* <img width="635" height="283" alt="image" src="https://github.com/user-attachments/assets/f9ddd68a-2cbd-439d-98f4-34d7b0548fd1" />
+  * <img width="635" height="283" alt="image" src="https://github.com/user-attachments/assets/f9ddd68a-2cbd-439d-98f4-34d7b0548fd1" />
+  * `/etc/default/isc-dhcp-server` 
+    * <img width="780" height="432" alt="{F9F6305E-0304-4347-BC62-240DCAF95BFA}" src="https://github.com/user-attachments/assets/2d94e542-26b0-4e1d-8e40-f52d314bceeb" />
+  * `sudo systemctl start isc-dhcp-server`
+  * `sudo systemctl status isc-dhcp-server`
+  * `sudo systemctl enable isc-dhcp-server`
+  * <img width="794" height="495" alt="{238E1888-2BB1-44F8-845B-F1278CA8962E}" src="https://github.com/user-attachments/assets/48ec676d-2899-4eff-95c8-edd624880d29" />
+* wks01
+  * Network Internet Access (lower right corner) > Network & Internet Settings > Change Adapter Options > Ipv4 > Obtain an IP Address automatically
+  * run `netsh int ip reset` and `netsh winsock reset` and reboot Windows (see [troubleshooting](#troubleshooting))
+  * <img width="387" height="114" alt="{9CAA2685-C9DB-4D80-A252-CB2EBEBC3C97}" src="https://github.com/user-attachments/assets/f7c8e2e7-f444-4632-b29b-264dd9e28fcd" />
 ***
 #### Troubleshooting
 * GitHub decided it couldn't pull my GitHub because of permissions issues during the firewall config push.
@@ -167,5 +183,10 @@ subnet 172.16.150.0 netmask 255.255.255.0 {
     * Looked at vyos logs
       * <img width="924" height="152" alt="image" src="https://github.com/user-attachments/assets/c724eb53-bb6d-4f0d-b467-6fa857f36b34" />
   * Oh... I'm silly... my rule is just wrong
+* I am again, a bit silly, and forgot to move my jump box to a new network adapter and assign an IP address within the LAN I was setting up DHCP for so I ran into issues with setting up the DHCP server before I realized.
+  * Then, I kept getting this error when switching wks01 over to automatic DHCP configuration
+  * <img width="812" height="201" alt="{5A5E3915-3C9C-4105-BC21-2EA30FB07BEA}" src="https://github.com/user-attachments/assets/460d8fb2-f147-4cd5-9dac-9e7e64c755ae" />
+  * Fix: run `netsh int ip reset` and `netsh winsock reset` and reboot Windows
+    * <img width="425" height="355" alt="{AA9CA103-743E-4D89-8CA3-F0BDFC7CBE19}" src="https://github.com/user-attachments/assets/022354d2-d1a6-4d32-912d-579ced6a2e59" />
 ***
 #### Reflection
