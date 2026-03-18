@@ -8,6 +8,7 @@
   * [Configuring nginx](#configuring-nginx)
   * [Configuring traveler](#configuring-traveler)
   * [Configuring dhcp](#configuring-dhcp)
+  * [Configuring Wazuh Agents](#configuring-wazuh-agents)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -111,8 +112,60 @@ Tasks for the assessment include:
 * gateway and DNS
   * `set protocols static route 0.0.0.0/0 next-hop 10.0.17.2`
   * `set system name-server 10.0.17.2`
-* Now that I have my interfaces configured, I made config a little easier by setting up an SSH rule from edge01 to mgmt01
-  * `set service ssh listen-address 172.16.140.10`
+* NAT from WAN to DMZ
+```
+set nat source rule 10 description "NAT FROM DMZ to WAN"
+set nat source rule 10 outbound-interface name eth0
+set nat source rule 10 source address 172.16.50.0/29
+set nat source rule 10 translation address masquerade
+```
+* DMZ DNS forwarding
+```
+set service dns forwarding listen-address 172.16.50.2
+set service dns forwarding allow-from 172.16.50.0/29
+set service dns forwarding system
+```
+* NAT source rule from LAN to WAN
+```
+set nat source rule 20 description "NAT FROM LAN TO WAN"
+set nat source rule 20 outbound-interface name eth0
+set nat source rule 20 source address 172.16.150.0/24
+set nat source rule 20 translation address masquerade
+```
+* LAN DNS forwarding
+```
+set service dns forwarding listen-address 172.16.150.2
+set service dns forwarding allow-from 172.16.150.0/24
+```
+* phew!!! mgmt01 finally has internet access so every command from here on out can be copy-pasted through chrome remote desktop. let's add a rule for that
+  * <img width="305" height="48" alt="image" src="https://github.com/user-attachments/assets/7d7d8033-68d8-4631-9f8f-acf71046c139" />
+  * <img width="786" height="404" alt="image" src="https://github.com/user-attachments/assets/cc415561-a48f-47cb-8f1e-d9c41d2e849b" />
+```
+set firewall ipv4 name DMZ-to-LAN default-action 'drop'
+set firewall ipv4 name DMZ-to-LAN default-log
+set firewall ipv4 name LAN-to-DMZ default-action 'drop'
+set firewall ipv4 name LAN-to-DMZ default-log
+set firewall ipv4 name LAN-to-WAN default-action 'drop'
+set firewall ipv4 name LAN-to-WAN default-log
+set firewall ipv4 name DMZ-to-WAN default-action 'drop'
+set firewall ipv4 name DMZ-to-WAN default-log
+set firewall ipv4 name WAN-to-DMZ default-action 'drop'
+set firewall ipv4 name WAN-to-DMZ default-log
+set firewall zone WAN member interface 'eth0'
+set firewall zone DMZ member interface 'eth1'
+set firewall zone LAN member interface 'eth2'
+set firewall zone WAN from LAN firewall name 'LAN-to-WAN'
+set firewall zone WAN from DMZ firewall name 'DMZ-to-WAN'
+set firewall zone LAN from DMZ firewall name 'DMZ-to-LAN'
+set firewall zone LAN from WAN firewall name 'LAN-to-WAN'
+set firewall zone DMZ from LAN firewall name 'LAN-to-DMZ'
+set firewall zone DMZ from WAN firewall name 'WAN-to-DMZ'
+```
+* RIP
+```
+set protocols rip interface eth2
+set protocols rip network 172.16.50.0/29
+```
 ***
 #### Configuring nginx
 * DMZ
@@ -127,6 +180,21 @@ Tasks for the assessment include:
     * <img width="484" height="222" alt="{D33C7C86-CC4B-4A6E-9A0F-DF66F9FA86C6}" src="https://github.com/user-attachments/assets/248b9006-9287-4cdc-b12f-e6912524b345" />
   * `sudo netplan apply`
 * [Web Server](https://github.com/rune-seregina/sec350-sp26/wiki/Lab07-%E2%80%90-Assessment-Prep#nginx-on-jump)
+```
+sudo apt update
+sudo apt install nginx
+cd /var/www/html
+sudo nano index.nginx-debian.html
+```
+* <img width="237" height="103" alt="image" src="https://github.com/user-attachments/assets/a572c1f1-f94b-4ba2-a200-f3ef4bf4a463" />
+* NEW FIREWALL RULE FOR PORT 80 LAN-DMZ
+```
+set firewall ipv4 name LAN-to-DMZ rule 30 description "Allow port 80 from LAN to jump-rune"
+set firewall ipv4 name LAN-to-DMZ rule 30 action accept
+set firewall ipv4 name LAN-to-DMZ rule 30 destination address 172.16.50.4
+set firewall ipv4 name LAN-to-DMZ rule 30 destination port 80
+set firewall ipv4 name LAN-to-DMZ rule 30 protocol tcp
+```
 ***
 #### Configuring traveler
 * WAN
@@ -149,3 +217,26 @@ Tasks for the assessment include:
   * `sudo vi /etc/netplan/50-cloud-init.yaml`
   * <img width="502" height="231" alt="{05CB68BE-EE36-4B16-BDD2-7466E6C7F63F}" src="https://github.com/user-attachments/assets/1f4e18ea-5b28-4e14-87f3-d7ec4fd292e1" />
   * `sudo netplan apply`
+***
+#### Configuring Wazuh Agents
+* deleting web01 agent
+  * `/var/ossec/bin/manage_agents`
+  * <img width="403" height="302" alt="image" src="https://github.com/user-attachments/assets/bdf7d255-0aeb-4be6-ac8b-548081931560" />
+* adding nginx agent
+  * Wazuh drop down > Agents > deploy a new agent
+  * <img width="768" height="544" alt="image" src="https://github.com/user-attachments/assets/bb4a9a29-d04d-450d-bcf9-abb93fe6827e" />
+* SSH from mgmt01 to nginx
+```
+curl -so wazuh-agent-4.3.11.deb https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.3.11-1_amd64.deb && sudo WAZUH_MANAGER='172.16.200.10' WAZUH_AGENT_GROUP='linux' dpkg -i ./wazuh-agent-4.3.11.deb`
+sudo systemctl daemon-reload
+sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
+```
+* yay
+  * <img width="394" height="149" alt="image" src="https://github.com/user-attachments/assets/ce6f98c4-b01e-49fd-9f4f-39fe1af6e51d" />
+***
+#### Troubleshooting
+* RIP edge01...
+* Trying to use Chrome Remote Desktop without having a fully configured firewall lead to my connection dropping a few times because CRD needs an internet connection on either side to function
+* Also this but oopsie my fw-mgmt was turned off and I hadn't enabled RIP yet
+  * <img width="896" height="557" alt="image" src="https://github.com/user-attachments/assets/f98bceb0-aa01-4b1b-b494-29bc12bbe2b5" />
