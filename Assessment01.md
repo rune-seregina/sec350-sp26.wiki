@@ -7,6 +7,7 @@
   * [Configuring edge01](#configuring-edge01)
   * [Configuring nginx](#configuring-nginx)
   * [Configuring traveler](#configuring-traveler)
+  * [Configuring dhcp](#configuring-dhcp)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -33,12 +34,12 @@ Tasks for the assessment include:
   * Management system
   * Ubuntu Linux
   * 172.16.150.10/24
-  * Gateway: 172.16.150.2/24 (fw01 LAN gateway)
+  * Gateway: 172.16.150.2/24 (edge01 LAN gateway)
 * wks01-rune
   * Windows typical client VM 
   * Windows 10
   * 172.16.150.50
-  * Gateway: 172.16.150.2/24 (fw01 LAN gateway)
+  * Gateway: 172.16.150.2/24 (edge01 LAN gateway)
 * fw-mgmt-rune
   * Firewall between LAN and MGMT
   * vyos
@@ -74,7 +75,10 @@ Tasks for the assessment include:
   * 10.0.17.27/24
   * Gateway: 10.0.17.2 (upstream)
 * dhcp-rune
+  * DHCP for LAN workstations
+  * Ubuntu CLI
   * 172.16.150.50/24
+  * Gateway: 172.16.150.2 (edge01 LAN address)
 ***
 #### Network Diagram
 * <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
@@ -127,3 +131,19 @@ Tasks for the assessment include:
   * <img width="287" height="19" alt="{12A3C441-404B-4A2F-BEC5-0067D3D9A8DD}" src="https://github.com/user-attachments/assets/163b734d-12ba-4f46-a037-393731b09b0e" />
 * IP assignment
   * <img width="314" height="358" alt="{4C1B3EA8-EFEB-45F4-902C-A3E9F27182D6}" src="https://github.com/user-attachments/assets/a6ecd92a-054e-4d94-9e25-56441a90381e" />
+* New admin
+  * <img width="300" height="105" alt="{66B3A1C8-98D8-4455-898D-7662A6FC207D}" src="https://github.com/user-attachments/assets/f5b51d56-fc54-44c4-a0de-e1fd00ae764c" />
+***
+#### Configure dhcp
+* LAN
+  * <img width="370" height="24" alt="{7F54CE9E-A6DE-4DC5-B04D-2A2B4DC02F33}" src="https://github.com/user-attachments/assets/3404bb38-22bf-47cf-94bc-69cdea2b81bc" />
+* Accounts and hostname
+  * `passwd` (change default pw for champuser)
+  * `sudo adduser rune`
+  * `sudo usermod -aG sudo rune`
+  * `sudo hostnamectl set-hostname dhcp-rune`
+  * `sudo vi /etc/hosts` > 127.0.0.1 = dhcp-rune
+* IP address
+  * `sudo vi /etc/netplan/50-cloud-init.yaml`
+  * <img width="502" height="231" alt="{05CB68BE-EE36-4B16-BDD2-7466E6C7F63F}" src="https://github.com/user-attachments/assets/1f4e18ea-5b28-4e14-87f3-d7ec4fd292e1" />
+  * `sudo netplan apply`
