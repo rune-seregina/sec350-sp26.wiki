@@ -11,3 +11,4 @@ Students will examine network-based threats, whether originating from the Intern
 * [Lab05 ‐ Wazuh WAF](https://github.com/rune-seregina/sec350-sp26/wiki/Lab05-%E2%80%90-Wazuh---WAF)
 * [Lab06 - Port Forwarding & Jump Boxes](https://github.com/rune-seregina/sec350-sp26/wiki/Lab06-%E2%80%90-Port-Forwarding-&-Jump-Boxes)
 * [Lab07 - Assessment Prep](https://github.com/rune-seregina/sec350-sp26/wiki/Lab07-%E2%80%90-Assessment-Prep)
+* [Assessment01](https://github.com/rune-seregina/sec350-sp26/wiki/Assessment01)
