@@ -85,6 +85,8 @@ Tasks for the assessment include:
 * <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
 ***
 #### Configuring edge01
+> [!NOTE]
+> Firewall config is NOT necessarily in order, as in I did not complete all the firewall config before the other tasks. I just put all the config in once place. I did basic routing for all machines and checked which deliverables needed more open access and completed those first.
 * [Guide](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ#configuring-basic-routing-on-fw01)
 * Assign network adapters
   * net0 = WAN
