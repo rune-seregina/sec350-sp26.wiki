@@ -100,11 +100,11 @@ Tasks for the assessment include:
 * set interface descriptions
   * `set interfaces ethernet eth0 description SEC350-WAN`
   * `set interfaces ethernet eth1 description SEC350-DMZ`
-  * `set interfaces ethernet eth1 description SEC350-LAN`
+  * `set interfaces ethernet eth2 description SEC350-LAN`
 * set interface addresses
   * `set interfaces ethernet eth0 address 10.0.17.127/24`
   * `set interfaces ethernet eth1 address 172.16.50.2/29`
-  * `set interfaces ethernet eth1 address 172.16.150.2/24`
+  * `set interfaces ethernet eth2 address 172.16.150.2/24`
 * oh hmm..eth0 has a dhcp address... let me [delete it](https://github.com/rune-seregina/sec350-sp26/wiki/Lab01-%E2%80%90-Routing-and-DMZ#vyos-guide)
   * `delete interfaces ethernet eth0 address dhcp`
   * looks better
@@ -137,8 +137,15 @@ set nat source rule 20 translation address masquerade
 set service dns forwarding listen-address 172.16.150.2
 set service dns forwarding allow-from 172.16.150.0/24
 ```
+* NAT for MGMT to WAN
+```
+set nat source rule 30 description 'NAT FROM MGMT TO WAN'
+set nat source rule 30 outbound-interface name 'eth0'
+set nat source rule 30 source address '172.16.200.0/28'
+set nat source rule 30 translation address 'masquerade'
+```
 * phew!!! mgmt01 finally has internet access so every command from here on out can be copy-pasted through chrome remote desktop. let's add a rule for that
-  * <img width="305" height="48" alt="image" src="https://github.com/user-attachments/assets/7d7d8033-68d8-4631-9f8f-acf71046c139" />
+  * `set service ssh listen-address 172.16.150.2`
   * <img width="786" height="404" alt="image" src="https://github.com/user-attachments/assets/cc415561-a48f-47cb-8f1e-d9c41d2e849b" />
 * Below are the commands for creating firewall zones and linking them, but see [troubleshooting](#troubleshooting) for an explanation of why I set all my rules to accept first.
 ```
@@ -152,13 +159,15 @@ set firewall ipv4 name DMZ-to-WAN default-action 'drop'
 set firewall ipv4 name DMZ-to-WAN default-log
 set firewall ipv4 name WAN-to-DMZ default-action 'drop'
 set firewall ipv4 name WAN-to-DMZ default-log
+set firewall ipv4 name WAN-to-LAN default-action 'drop'
+set firewall ipv4 name WAN-to-LAN default-log
 set firewall zone WAN member interface 'eth0'
 set firewall zone DMZ member interface 'eth1'
 set firewall zone LAN member interface 'eth2'
 set firewall zone WAN from LAN firewall name 'LAN-to-WAN'
 set firewall zone WAN from DMZ firewall name 'DMZ-to-WAN'
 set firewall zone LAN from DMZ firewall name 'DMZ-to-LAN'
-set firewall zone LAN from WAN firewall name 'LAN-to-WAN'
+set firewall zone LAN from WAN firewall name 'WAN-to-LAN'
 set firewall zone DMZ from LAN firewall name 'LAN-to-DMZ'
 set firewall zone DMZ from WAN firewall name 'WAN-to-DMZ'
 ```
@@ -246,6 +255,24 @@ set firewall ipv4 name DMZ-to-LAN rule 10 destination address '172.16.200.10'
 set firewall ipv4 name DMZ-to-LAN rule 10 destination port '1514-1515'
 set firewall ipv4 name DMZ-to-LAN rule 10 protocol 'tcp'
 ```
+* NAT destination rule for jump
+```
+set nat destination rule 20 description 'SSH -> JUMP NAT'
+set nat destination rule 20 destination port '22'
+set nat destination rule 20 inbound-interface name 'eth0'
+set nat destination rule 20 protocol 'tcp'
+set nat destination rule 20 translation address '172.16.50.4'
+set nat destination rule 20 translation port '22'
+```
+Tests:
+  * <img width="337" height="131" alt="image" src="https://github.com/user-attachments/assets/7381f738-1d04-445e-bed1-2060993ba9c2" />
+  * <img width="714" height="451" alt="image" src="https://github.com/user-attachments/assets/eae637a0-c2fd-4360-9bc1-d3b866ca6dfc" />
+  * <img width="613" height="135" alt="image" src="https://github.com/user-attachments/assets/df998860-2fe2-4318-9dc4-5952dc5c0604" />
+  * <img width="1030" height="422" alt="image" src="https://github.com/user-attachments/assets/c8a0bbae-557c-4e70-a3ec-c37260f63ec5" />
+  * <img width="680" height="510" alt="image" src="https://github.com/user-attachments/assets/30d27182-37af-4168-aa81-746bcb9c35dd" />
+  * <img width="404" height="183" alt="image" src="https://github.com/user-attachments/assets/2cba26b2-3d22-4c30-b146-bd19cbbd8156" />
+  * <img width="685" height="700" alt="image" src="https://github.com/user-attachments/assets/f88e586a-9be1-4f95-be67-1f59e26e71ce" />
+  * <img width="657" height="644" alt="image" src="https://github.com/user-attachments/assets/9ad5cad5-a290-4c87-85b6-a94c7131b7e3" />
 ***
 #### Configuring nginx
 * DMZ
