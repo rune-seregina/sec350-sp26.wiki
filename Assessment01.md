@@ -111,6 +111,8 @@ Tasks for the assessment include:
 * gateway and DNS
   * `set protocols static route 0.0.0.0/0 next-hop 10.0.17.2`
   * `set system name-server 10.0.17.2`
+* Now that I have my interfaces configured, I made config a little easier by setting up an SSH rule from edge01 to mgmt01
+  * `set service ssh listen-address 172.16.140.10`
 ***
 #### Configuring nginx
 * DMZ
