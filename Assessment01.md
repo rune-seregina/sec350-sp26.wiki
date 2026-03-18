@@ -193,6 +193,7 @@ set firewall ipv4 name LAN-to-DMZ rule 20 destination address '172.16.50.3'
 set firewall ipv4 name LAN-to-DMZ rule 20 destination port '80'
 set firewall ipv4 name LAN-to-DMZ rule 20 protocol 'tcp'
 ```
+```
 set firewall ipv4 name LAN-to-DMZ rule 30 action 'accept'
 set firewall ipv4 name LAN-to-DMZ rule 30 description 'Allow port 22 from mgmt01-rune to DMZ'
 set firewall ipv4 name LAN-to-DMZ rule 30 destination port '22'
