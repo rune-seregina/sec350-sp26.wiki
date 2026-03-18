@@ -140,6 +140,7 @@ set service dns forwarding allow-from 172.16.150.0/24
 * phew!!! mgmt01 finally has internet access so every command from here on out can be copy-pasted through chrome remote desktop. let's add a rule for that
   * <img width="305" height="48" alt="image" src="https://github.com/user-attachments/assets/7d7d8033-68d8-4631-9f8f-acf71046c139" />
   * <img width="786" height="404" alt="image" src="https://github.com/user-attachments/assets/cc415561-a48f-47cb-8f1e-d9c41d2e849b" />
+* Below are the commands for creating firewall zones and linking them, but see [troubleshooting](#troubleshooting) for an explanation of why I set all my rules to accept first.
 ```
 set firewall ipv4 name DMZ-to-LAN default-action 'drop'
 set firewall ipv4 name DMZ-to-LAN default-log
@@ -166,6 +167,84 @@ set firewall zone DMZ from WAN firewall name 'WAN-to-DMZ'
 set protocols rip interface eth2
 set protocols rip network 172.16.50.0/29
 ```
+* ok... time for some real firewalls
+  * <img width="618" height="442" alt="image" src="https://github.com/user-attachments/assets/52d4fff0-fa51-4b88-96ee-995d9ae386e4" />
+* LAN-to-WAN
+```
+set firewall ipv4 name LAN-to-WAN rule 1 action 'accept'
+set firewall ipv4 name LAN-to-WAN rule 1 description 'Allow LAN to WAN all connections'
+```
+* WAN-to-LAN
+```
+set firewall ipv4 name WAN-to-LAN rule 1 action 'accept'
+set firewall ipv4 name WAN-to-LAN rule 1 description 'Allow established traffic back from WAN to LAN'
+set firewall ipv4 name WAN-to-LAN rule 1 state 'established'
+```
+* LAN-to-DMZ
+```
+set firewall ipv4 name LAN-to-DMZ rule 1 action 'accept'
+set firewall ipv4 name LAN-to-DMZ rule 1 description 'Allow established traffic back from LAN to DMZ'
+set firewall ipv4 name LAN-to-DMZ rule 1 state 'established'
+```
+```
+set firewall ipv4 name LAN-to-DMZ rule 20 action 'accept'
+set firewall ipv4 name LAN-to-DMZ rule 20 description 'Allow port 80 from LAN to nginx'
+set firewall ipv4 name LAN-to-DMZ rule 20 destination address '172.16.50.3'
+set firewall ipv4 name LAN-to-DMZ rule 20 destination port '80'
+set firewall ipv4 name LAN-to-DMZ rule 20 protocol 'tcp'
+```
+set firewall ipv4 name LAN-to-DMZ rule 30 action 'accept'
+set firewall ipv4 name LAN-to-DMZ rule 30 description 'Allow port 22 from mgmt01-rune to DMZ'
+set firewall ipv4 name LAN-to-DMZ rule 30 destination port '22'
+set firewall ipv4 name LAN-to-DMZ rule 30 protocol 'tcp'
+set firewall ipv4 name LAN-to-DMZ rule 30 source address '172.16.150.10'
+```
+* WAN-to-DMZ
+```
+set firewall ipv4 name WAN-to-DMZ rule 1 action 'accept'
+set firewall ipv4 name WAN-to-DMZ rule 1 description 'Allow established traffic back from WAN to DMZ'
+set firewall ipv4 name WAN-to-DMZ rule 1 state 'established'
+```
+```
+set firewall ipv4 name WAN-to-DMZ rule 10 action 'accept'
+set firewall ipv4 name WAN-to-DMZ rule 10 description 'Allow HTTP from WAN to nginx'
+set firewall ipv4 name WAN-to-DMZ rule 10 destination address '172.16.50.3'
+set firewall ipv4 name WAN-to-DMZ rule 10 destination port '80'
+set firewall ipv4 name WAN-to-DMZ rule 10 protocol 'tcp'
+```
+```
+set firewall ipv4 name WAN-to-DMZ rule 20 action 'accept'
+set firewall ipv4 name WAN-to-DMZ rule 20 description 'Allow SSH from WAN to jump-rune'
+set firewall ipv4 name WAN-to-DMZ rule 20 destination address '172.16.50.4'
+set firewall ipv4 name WAN-to-DMZ rule 20 destination port '22'
+set firewall ipv4 name WAN-to-DMZ rule 20 protocol 'tcp'
+```
+* DMZ-to-WAN
+```
+set firewall ipv4 name DMZ-to-WAN rule 1 action 'accept'
+set firewall ipv4 name DMZ-to-WAN rule 1 description 'Allow established traffic back from DMZ to WAN'
+set firewall ipv4 name DMZ-to-WAN rule 1 state 'established
+```
+```
+set firewall ipv4  name DMZ-to-WAN rule 10 action 'accept'
+set firewall ipv4 name DMZ-to-WAN rule 10 description 'Allow nginx to ping WAN'
+set firewall ipv4 name DMZ-to-WAN rule 10 destination address '10.0.17.0/24'
+set firewall ipv4 name DMZ-to-WAN rule 10 protocol 'icmp'
+set firewall ipv4 name DMZ-to-WAN rule 10 source address '172.16.50.3'
+```
+* DMZ-to-LAN
+```
+set firewall ipv4 name DMZ-to-LAN rule 1 action 'accept'
+set firewall ipv4 name DMZ-to-LAN rule 1 description 'Allow established traffic back from DMZ to LAN'
+set firewall ipv4 name DMZ-to-LAN rule 1 state 'established'
+```
+```
+set firewall ipv4 name DMZ-to-LAN rule 10 action accept
+set firewall ipv4 name DMZ-to-LAN rule 10 description 'Allow Wazuh agent connections'
+set firewall ipv4 name DMZ-to-LAN rule 10 destination address '172.16.200.10'
+set firewall ipv4 name DMZ-to-LAN rule 10 destination port '1514-1515'
+set firewall ipv4 name DMZ-to-LAN rule 10 protocol 'tcp'
+```
 ***
 #### Configuring nginx
 * DMZ
@@ -187,13 +266,14 @@ cd /var/www/html
 sudo nano index.nginx-debian.html
 ```
 * <img width="237" height="103" alt="image" src="https://github.com/user-attachments/assets/a572c1f1-f94b-4ba2-a200-f3ef4bf4a463" />
-* NEW FIREWALL RULE FOR PORT 80 LAN-DMZ
+* Firewall Port Forwarding
 ```
-set firewall ipv4 name LAN-to-DMZ rule 30 description "Allow port 80 from LAN to jump-rune"
-set firewall ipv4 name LAN-to-DMZ rule 30 action accept
-set firewall ipv4 name LAN-to-DMZ rule 30 destination address 172.16.50.4
-set firewall ipv4 name LAN-to-DMZ rule 30 destination port 80
-set firewall ipv4 name LAN-to-DMZ rule 30 protocol tcp
+set nat destination rule 10 description "HTTP -> nginx NAT"
+set nat destination rule 10 destination port 80
+set nat destination rule 10 inbound-interface name eth0
+set nat destination rule 10 protocol tcp
+set nat destination rule 10 translation address 172.16.50.3
+set nat destination rule 10 translation port 80
 ```
 ***
 #### Configuring traveler
@@ -237,6 +317,4 @@ sudo systemctl start wazuh-agent
 ***
 #### Troubleshooting
 * RIP edge01...
-* Trying to use Chrome Remote Desktop without having a fully configured firewall lead to my connection dropping a few times because CRD needs an internet connection on either side to function
-* Also this but oopsie my fw-mgmt was turned off and I hadn't enabled RIP yet
-  * <img width="896" height="557" alt="image" src="https://github.com/user-attachments/assets/f98bceb0-aa01-4b1b-b494-29bc12bbe2b5" />
+* Trying to use Chrome Remote Desktop without having a fully configured firewall lead to my connection dropping a few times because CRD needs an internet connection on either side to function. What I ended up doing was creating each firewall zone but temporarily setting each default action to accept so I could do some basic configuration before setting my restrictive firewall rules. Then as soon as I was able to configure my WAN-to-LAN and LAN-to-WAN firewalls my CRD connection stopped dropping :)
