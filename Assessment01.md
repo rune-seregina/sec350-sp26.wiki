@@ -344,7 +344,19 @@ sudo systemctl start wazuh-agent
 ```
 * yay
   * <img width="394" height="149" alt="image" src="https://github.com/user-attachments/assets/ce6f98c4-b01e-49fd-9f4f-39fe1af6e51d" />
+* DHCP wazuh agent
+  * [USE THIS GUIDE TO MANUALLY ADD](https://github.com/rune-seregina/sec350-sp26/wiki/Lab06-%E2%80%90-Port-Forwarding-&-Jump-Boxes#wazuh-agent-on-jump)
+  * mgmt01
+    * `wget https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.7.5-1_amd64.deb`
+    * `scp wazuh-agent_4.7.5-1_amd64.deb rune@172.16.150.50:/home/rune-admin/`
+ * dhcp
+    * `sudo dpkg -i wazuh-agent_4.7.5-1_amd64.deb`
+    * `sudo apt-get install -f`
+    * `sudo nano /var/ossec/etc/ossec.conf`
+      * <img width="292" height="89" alt="image" src="https://github.com/user-attachments/assets/c75df895-5e4d-46bd-a94e-e184455ee91b" />
+    * `sudo systemctl enable wazuh-agent && sudo systemctl start wazuh-agent && sudo systemctl status wazuh-agent`
 ***
 #### Troubleshooting
 * RIP edge01...
 * Trying to use Chrome Remote Desktop without having a fully configured firewall lead to my connection dropping a few times because CRD needs an internet connection on either side to function. What I ended up doing was creating each firewall zone but temporarily setting each default action to accept so I could do some basic configuration before setting my restrictive firewall rules. Then as soon as I was able to configure my WAN-to-LAN and LAN-to-WAN firewalls my CRD connection stopped dropping :)
+* tried to do the regular wazuh command on dhcp before I remembered that you CAN'T!! don't try that
