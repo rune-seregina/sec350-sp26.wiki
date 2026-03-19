@@ -28,7 +28,11 @@ New issued machines to configure:
 
 Tasks for the assessment include:
 
-* x
+* Configuring edge01, nginx, traveler, and dhcp networking
+* Add nginx and dhcp to wazuh agents
+* Add firewall zones and rules on edge01
+* Configure wks01 to automatically obtain a DHCP address
+* Configure passwordless SSH between traveler and jump
 ***
 #### IP Assignments
 * mgmt01-rune
@@ -327,6 +331,32 @@ set nat destination rule 10 translation port 80
   * `sudo vi /etc/netplan/50-cloud-init.yaml`
   * <img width="502" height="231" alt="{05CB68BE-EE36-4B16-BDD2-7466E6C7F63F}" src="https://github.com/user-attachments/assets/1f4e18ea-5b28-4e14-87f3-d7ec4fd292e1" />
   * `sudo netplan apply`
+* [DHCP Server Guide](https://github.com/rune-seregina/sec350-sp26/wiki/Lab07-%E2%80%90-Assessment-Prep#ubuntu-dhcp-server-on-jump)
+```
+sudo apt install isc-dhcp-server
+sudo systemctl status isc-dhcp-server
+sudo mv /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.orig
+sudo nano /etc/dhcp/dhcpd.conf
+```
+```
+default-lease-time 43200;
+max-lease-time 86400;
+option subnet-mask 255.255.255.0;
+option broadcast-address 172.16.150.0;
+option domain-name "rune.lan";
+authoritative;
+subnet 172.16.150.0 netmask 255.255.255.0 {
+  range 172.16.150.100 172.16.150.150;
+  option routers 172.16.150.2;
+  option domain-name-servers 172.16.150.2;
+}
+```
+  * `/etc/default/isc-dhcp-server`
+    * <img width="147" height="47" alt="image" src="https://github.com/user-attachments/assets/521fc8e8-db70-47e2-8a19-32ced8fa0943" />
+  * `sudo systemctl start isc-dhcp-server && sudo systemctl status isc-dhcp-server && sudo systemctl enable isc-dhcp-server`
+  * wks01
+    * Network Internet Access (lower right corner) > Network & Internet Settings > Change Adapter Options > Ipv4 > Obtain an IP Address automatically
+    * <img width="552" height="533" alt="image" src="https://github.com/user-attachments/assets/a7e5d860-ba6a-4956-8b74-c9528de5c679" />
 ***
 #### Configuring Wazuh Agents
 * deleting web01 agent
@@ -360,3 +390,6 @@ sudo systemctl start wazuh-agent
 * RIP edge01...
 * Trying to use Chrome Remote Desktop without having a fully configured firewall lead to my connection dropping a few times because CRD needs an internet connection on either side to function. What I ended up doing was creating each firewall zone but temporarily setting each default action to accept so I could do some basic configuration before setting my restrictive firewall rules. Then as soon as I was able to configure my WAN-to-LAN and LAN-to-WAN firewalls my CRD connection stopped dropping :)
 * tried to do the regular wazuh command on dhcp before I remembered that you CAN'T!! don't try that
+***
+#### Reflection
+ALL THINGS CONSIDERED. It wasn't too bad thanks to my detailed documentation and assessment prep. I made sure to try and read through the lab instructions so that everything that required less restrictive firewalls was done first before adding firewall rules. Had some minor troubleshooting but nothing terrible!
