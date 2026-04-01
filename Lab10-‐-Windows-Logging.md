@@ -80,6 +80,7 @@
       * <img width="316" height="277" alt="{D42A491E-5724-4C45-A29B-C0BE70F77846}" src="https://github.com/user-attachments/assets/b94f9a24-cf87-4433-80e1-69c8bf39ce72" />
     * rune-adm > properties > member of > add 'Domain Admins'
       * <img width="303" height="395" alt="{C93829C5-FAE7-4579-9DBD-84BCE86CACE8}" src="https://github.com/user-attachments/assets/72470298-4dec-4a17-9baf-a0c348f29947" />
-* Add wks01-rune to the domain
+* Firewall Rules for Domain Joining
+* Add wks01-rune to domain
   * Control Panel > System & Security > System > Change settings under Computer name, domain, and workgroup settings
 
