@@ -6,6 +6,7 @@
 * Technical Content
   * [Installing Active Directory Domain Services](#installing-active-directory-domain-services)
   * [Wazuh on wks01 and mgmt02](#wazuh-on-wks01-and-mgmt02)
+  * [Wazuh Tests](#wazuh-tests)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -145,9 +146,27 @@ set firewall ipv4 name MGMT-to-LAN rule 999 action accept
   * Wazuh dropdown > Management > Groups > Add a new group > name "windows"
 * Deploying new agents
   * Wazuh drop down > Agents > deploy a new agent
-    * 
+    * <img width="644" height="712" alt="{E0A3A336-553D-4DC8-9226-A2EB348A92AE}" src="https://github.com/user-attachments/assets/0ed846c2-0d7b-4091-a1ac-a126cefe608e" />
+  * mgmt02 (run PowerShell as admin and paste commands)
+    * <img width="730" height="208" alt="{A81DB294-82D5-4E4B-AE60-A092CCDF534B}" src="https://github.com/user-attachments/assets/7dee3907-6542-4388-bcaf-f465d94de3c7" />
+    * <img width="270" height="44" alt="{7C035C5E-0D6B-4A02-ABE7-8318D57AA297}" src="https://github.com/user-attachments/assets/bcd5092b-3456-43b6-b9ca-41e576ea7e4d" />
+  * wks01
+    * <img width="727" height="86" alt="{CD6B9244-B79C-49E1-9942-BBA4FE7DDE23}" src="https://github.com/user-attachments/assets/cfab2f36-79a1-4a6f-a0a0-5c3c81687447" />
+* Delete those firewall rules!
+***
+#### Wazuh Tests
+* 1. Login to a regular domain user account yourname@yourdomain on wks1.
+  * <img width="829" height="579" alt="{5102D105-9B6B-4C07-84CB-B41AEA6832AE}" src="https://github.com/user-attachments/assets/00d0dbb6-c5de-4c40-b891-713022271640" />
+* 2. Login to a junk account ‘eviluser@yourdomain’ on wks1.
+  * <img width="1283" height="747" alt="{E3CC687A-0F68-4141-8A5E-5828A6FD0178}" src="https://github.com/user-attachments/assets/150e4824-f0e0-4758-b98a-611afba2bc3e" />
+* 3. RDP from wks1 to mgmt02 using your valid domain user-adm credentials
+  * <img width="2341" height="719" alt="{DB27A483-DE0E-4D5E-8B50-9F02C285682B}" src="https://github.com/user-attachments/assets/ff1d02a5-5a35-4bf8-b0f3-27565aaa3f67" />
+    * could not get it to show RDP specific information
+* 4. Do the RDP test again, but use incorrect credentials.  Make sure to show that this was a remote login. Include the source address or hostname.
+  * <img width="324" height="94" alt="{A4AC4CB8-4773-4615-B792-9BF86D1F4011}" src="https://github.com/user-attachments/assets/cd132b8e-59f5-4f89-9c28-01ba8045af33" />
 ***
 #### Troubleshooting
 * I originally set destination AND source ports for each of my firewall rules (as visible in my screenshots), however vyos interprets this as the source and destination port having to match up in order for the packet to pass through, which was not my intention. I went back and deleted the "source" category of my four rules for it to work.
 ***
 #### Reflection
+Wasn't too bad! Usually not the biggest fan of Windows but this was less painful than a lot of other Windows config. Not sure why RDP was being weird with Wazuh.
