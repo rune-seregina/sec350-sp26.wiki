@@ -5,12 +5,13 @@
   * [Network Diagram](#network-diagram)
 * Technical Content
   * [Installing Active Directory Domain Services](#installing-active-directory-domain-services)
+  * [Wazuh on wks01 and mgmt02](#wazuh-on-wks01-and-mgmt02)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
 ***
 #### Overview
-
+I've worked with Wazuh all semester.  In this lab, I am going to install the wazuh agent on my LAN and MGMT based windows system. 
 ***
 #### IP Assignments
 * mgmt01-rune
@@ -131,6 +132,20 @@ set firewall ipv4 name MGMT-to-LAN rule 31 destination group port-group UDP-FOR-
     * <img width="277" height="339" alt="{9D117350-0479-4FC8-8B83-333491C084D5}" src="https://github.com/user-attachments/assets/6cae3cc4-9fcf-43bb-b5ec-aa49dbef931b" />
     * type in the domain admin credentials
     * <img width="237" height="129" alt="{89E2C495-EB55-4544-96C5-B20DF460A961}" src="https://github.com/user-attachments/assets/65fc900d-2c46-4267-82a7-b7147d2fdaf2" />
+***
+#### Wazuh on wks01 and mgmt02
+* LAN and MGMT have no internet (WAN connection... let's set a temp rule for this wazuh add
+```
+set firewall ipv4 name LAN-to-MGMT rule 999 description "temp rule for wazuh add"
+set firewall ipv4 name LAN-to-MGMT rule 999 action accept
+set firewall ipv4 name MGMT-to-LAN rule 999 description "temp rule for wazuh add"
+set firewall ipv4 name MGMT-to-LAN rule 999 action accept
+```
+* [New Wazuh Group](https://github.com/rune-seregina/sec350-sp26/wiki/Lab04-%E2%80%90-Wazuh-and-Network-Firewalls#wazuh-ossec-agent-on-web01)
+  * Wazuh dropdown > Management > Groups > Add a new group > name "windows"
+* Deploying new agents
+  * Wazuh drop down > Agents > deploy a new agent
+    * 
 ***
 #### Troubleshooting
 * I originally set destination AND source ports for each of my firewall rules (as visible in my screenshots), however vyos interprets this as the source and destination port having to match up in order for the packet to pass through, which was not my intention. I went back and deleted the "source" category of my four rules for it to work.
