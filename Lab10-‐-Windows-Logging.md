@@ -81,6 +81,58 @@
     * rune-adm > properties > member of > add 'Domain Admins'
       * <img width="303" height="395" alt="{C93829C5-FAE7-4579-9DBD-84BCE86CACE8}" src="https://github.com/user-attachments/assets/72470298-4dec-4a17-9baf-a0c348f29947" />
 * Firewall Rules for Domain Joining
-* Add wks01-rune to domain
-  * Control Panel > System & Security > System > Change settings under Computer name, domain, and workgroup settings
+  * Guide: https://infohub.essingtonits.co.uk/knowledge-base/firewall-ports-for-active-directory-domain-join/
+    * I wasn't sure about specific inbound and outbound ports, so I allowed the ports on LAN-to-MGMT and MGMT-to-LAN as both source and destination ports.
+  * [Port Groups](https://docs.vyos.io/en/latest/configuration/firewall/groups.html)
+```
+set firewall group port-group TCP-FOR-ADJOIN description "tcp ports for mgmt AD join"
+set firewall group port-group TCP-FOR-ADJOIN port (# or range)
+```
+  * <img width="734" height="247" alt="{AB41F188-AB1B-405A-BE8A-16B93BDABE41}" src="https://github.com/user-attachments/assets/e00b98cf-9b87-4d4f-926a-867ab44029d1" />
+```
+set firewall group port-group UDP-FOR-ADJOIN description "udp ports for mgmt AD join"
+set firewall group port-group UDP-FOR-ADJOIN port (# or range)
+```
+  * <img width="736" height="167" alt="{D20EBE55-BBBC-4080-961C-2093DA83F59D}" src="https://github.com/user-attachments/assets/7b1fdda4-1c1a-4969-b680-54732d339be4" />
 
+  * LAN-to-MGMT
+```
+set firewall ipv4 name LAN-to-MGMT rule 50 description "Allow AD joins for mgmt (TCP)"
+set firewall ipv4 name LAN-to-MGMT rule 50 action accept
+set firewall ipv4 name LAN-to-MGMT rule 50 protocol tcp
+set firewall ipv4 name LAN-to-MGMT rule 50 destination group port-group TCP-FOR-ADJOIN
+
+set firewall ipv4 name LAN-to-MGMT rule 51 description "Allow AD joins for mgmt (UDP)"
+set firewall ipv4 name LAN-to-MGMT rule 51 action accept
+set firewall ipv4 name LAN-to-MGMT rule 51 protocol udp
+set firewall ipv4 name LAN-to-MGMT rule 51 destination group port-group UDP-FOR-ADJOIN
+```
+  * <img width="714" height="287" alt="{41041858-621D-4C91-9A24-8DEE6454C08C}" src="https://github.com/user-attachments/assets/773a6c60-ec76-4027-b0f2-0fbb63d86294" />
+  * <img width="712" height="286" alt="{F07CBB80-D599-4CCD-B89B-4AF5DC2C342E}" src="https://github.com/user-attachments/assets/1b75c29d-5d29-4450-97df-912387a9e23b" />
+  * MGMT-to-LAN
+```
+set firewall ipv4 name MGMT-to-LAN rule 30 description "Allow AD joins for mgmt (TCP)"
+set firewall ipv4 name MGMT-to-LAN rule 30 action accept
+set firewall ipv4 name MGMT-to-LAN rule 30 protocol tcp
+set firewall ipv4 name MGMT-to-LAN rule 30 destination group port-group TCP-FOR-ADJOIN
+
+set firewall ipv4 name MGMT-to-LAN rule 31 description "Allow AD joins for mgmt (UDP)"
+set firewall ipv4 name MGMT-to-LAN rule 31 action accept
+set firewall ipv4 name MGMT-to-LAN rule 31 protocol udp
+set firewall ipv4 name MGMT-to-LAN rule 31 destination group port-group UDP-FOR-ADJOIN
+```
+  * <img width="715" height="286" alt="{D8A1EDD6-45D5-43C2-AFE5-356E8674D01C}" src="https://github.com/user-attachments/assets/2da80114-7cf8-4c03-a542-db697d272079" />
+  *<img width="714" height="283" alt="{80036619-DC08-4F61-A845-1B7965489C87}" src="https://github.com/user-attachments/assets/ee530536-c6e9-41b8-8eeb-326b54ae266b" />
+* Add wks01-rune to domain
+  * 1. Change DNS to mgmt02
+    * Network Connections (bottom right) > Ethernet > Properties > IPv4
+      * <img width="343" height="387" alt="{CA95518C-1E7B-4BC5-8B85-E4A5B692D1DF}" src="https://github.com/user-attachments/assets/93b422db-0aa1-4350-9e5c-6c92ee1dc957" />
+  * Control Panel > System & Security > System > Change settings under Computer name, domain, and workgroup settings
+    * <img width="277" height="339" alt="{9D117350-0479-4FC8-8B83-333491C084D5}" src="https://github.com/user-attachments/assets/6cae3cc4-9fcf-43bb-b5ec-aa49dbef931b" />
+    * type in the domain admin credentials
+    * <img width="237" height="129" alt="{89E2C495-EB55-4544-96C5-B20DF460A961}" src="https://github.com/user-attachments/assets/65fc900d-2c46-4267-82a7-b7147d2fdaf2" />
+***
+#### Troubleshooting
+* I originally set destination AND source ports for each of my firewall rules (as visible in my screenshots), however vyos interprets this as the source and destination port having to match up in order for the packet to pass through, which was not my intention. I went back and deleted the "source" category of my four rules for it to work.
+***
+#### Reflection
