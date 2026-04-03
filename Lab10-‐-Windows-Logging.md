@@ -84,7 +84,7 @@ I've worked with Wazuh all semester.  In this lab, I am going to install the waz
       * <img width="303" height="395" alt="{C93829C5-FAE7-4579-9DBD-84BCE86CACE8}" src="https://github.com/user-attachments/assets/72470298-4dec-4a17-9baf-a0c348f29947" />
 * Firewall Rules for Domain Joining
   * Guide: https://infohub.essingtonits.co.uk/knowledge-base/firewall-ports-for-active-directory-domain-join/
-    * I wasn't sure about specific inbound and outbound ports, so I allowed the ports on LAN-to-MGMT and MGMT-to-LAN as both source and destination ports.
+    * I wasn't sure about specific inbound and outbound ports, so I allowed the ports on LAN-to-MGMT and MGMT-to-LAN as ~~both source and~~ destination ports.
   * [Port Groups](https://docs.vyos.io/en/latest/configuration/firewall/groups.html)
 ```
 set firewall group port-group TCP-FOR-ADJOIN description "tcp ports for mgmt AD join"
