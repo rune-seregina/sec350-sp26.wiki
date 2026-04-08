@@ -4,6 +4,9 @@
   * [IP Assignments](#ip-assignments-for-machines-staying)
   * [Network Diagram](#network-diagram)
 * Technical Content
+  * [mgmt01 --> zeek](#mgmt01----zeek)
+  * [DNS and Firewall](#dns-and-firewall)
+  * [NTP](#ntp)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -64,3 +67,84 @@
 #### Network Diagram
 * <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
 ***
+#### mgmt01 --> zeek
+* New mgmt01 routing:
+  * change network adapter from LAN to MGMT
+  * add new network adapter on DMZ
+* nmtui
+  * Wired connection 1:
+    * address: 172.16.200.13/28
+    * <img width="405" height="75" alt="{EE1E6744-87DD-4E6A-9FB5-8709EEBA1F1F}" src="https://github.com/user-attachments/assets/0547a8e7-3723-4baa-9797-0545faef7162" />
+  * Wired connection 2:
+    * address: 172.16.50.6/29
+    * <img width="416" height="175" alt="{FA290AC1-D9C2-4598-A393-D23E6EF030A8}" src="https://github.com/user-attachments/assets/db6247cb-22fb-45ce-8e35-783eb7566542" />
+  * change system hostname
+    * <img width="295" height="83" alt="{6EC0408E-C3FE-4088-B3AE-8201E9DE66F6}" src="https://github.com/user-attachments/assets/6f2ea302-f5d3-4753-935c-48cb7c7092e7" />
+* Test
+  * <img width="566" height="417" alt="{3477A765-E37A-4BB4-A3B3-486FB0EF40D5}" src="https://github.com/user-attachments/assets/28f1e77d-b017-4551-862c-65cc581f2f86" />
+* Temp firewall rule for open internet
+  * edge01 DMZ-to-WAN
+```
+set firewall ipv4 name DMZ-to-WAN rule 999 description "temp rule for zeek"
+set firewall ipv4 name DMZ-to-WAN rule 999 action accept
+```
+***
+#### DNS and Firewall
+* Reverse lookup zone
+  * Reverse Lookup Zone > New Zone > 172.16.200.x
+  * <img width="360" height="281" alt="{73FF108E-7DF4-4A58-8C06-6520C7A907AD}" src="https://github.com/user-attachments/assets/f18288a8-2c5f-434c-860e-1d15c9fd3196" />
+* New DNS entry for zeek:
+  * mgmt02 > server manager > tools > DNS
+  * MGMT02-RUNE > Forward Lookup Zones > rune.local > New Host (A or AAAA) > add info and add associated PTR record
+    * <img width="285" height="327" alt="{A5E395D4-C8EC-49D9-89A7-B04E656C5E4F}" src="https://github.com/user-attachments/assets/6084afa0-3424-4a00-8071-4dbb40d913a7" />
+  * make sure mgmt02 and wks01 rune also have PTR Records
+    * <img width="545" height="379" alt="{527D40B6-8D61-49E9-9326-5822D8FC8703}" src="https://github.com/user-attachments/assets/b2af6115-67b0-4bf4-8408-a0768b1f9990" />
+* Create a DMZ-to-WAN firewall rule that allows UDP 123 for all DMZ hosts (network time protocol)
+```
+set firewall ipv4 name DMZ-to-WAN rule 40 description "Allow UDP port 123 (network time protocol)"
+set firewall ipv4 name DMZ-to-WAN rule 40 action accept
+set firewall ipv4 name DMZ-to-WAN rule 40 destination port 123
+set firewall ipv4 name DMZ-to-WAN rule 40 protocol tcp
+```
+***
+#### NTP
+* Install and enable NTP
+  * `sudo apt install ntp`
+  * `sudo systemctl start ntp && sudo systemctl enable ntp && sudo systemctl status ntp`
+  * `ntpq -p`
+    * <img width="434" height="282" alt="{9B71E542-FE8F-48B7-A922-3C8300FF95C4}" src="https://github.com/user-attachments/assets/b7411248-0ee7-4799-9883-f89348271190" />
+***
+#### Installing Zeek
+* To make my life easier, I redid my Chrome Remote Desktop connection so I could copy-paste my commands.
+  * <img width="738" height="184" alt="{0CCD73B4-174B-48A4-A129-14B184DC6FE4}" src="https://github.com/user-attachments/assets/f2bd6b16-2072-4e1e-b468-6e4d977e6110" />
+```
+echo 'deb http://download.opensuse.org/repositories/security:/zeek/xUbuntu_22.04/ /' | sudo tee /etc/apt/sources.list.d/security:zeek.list
+
+curl -fsSL https://download.opensuse.org/repositories/security:zeek/xUbuntu_22.04/Release.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/zeek.gpg > /dev/null
+
+sudo apt update
+sudo apt install zeek
+```
+* Rename node.cfg
+  * `sudo mv /opt/zeek/etc/node.cfg /opt/zeek/etc/node.orig`
+* edit the new node.cfg
+  * `sudo touch /opt/zeek/etc/node.cfg`
+  * `sudo nano /opt/zeek/etc/node.cfg`
+    * <img width="209" height="456" alt="{B683B831-616A-4FFC-AE5A-5C2B0D0E0300}" src="https://github.com/user-attachments/assets/2fcfce25-67dc-4091-b28c-f14ac2e704b9" />
+* edit more config
+  * `sudo nano /opt/zeek/etc/networks.cfg`
+    * <img width="796" height="319" alt="{6703391D-FA8C-48D4-8824-645D2F50162F}" src="https://github.com/user-attachments/assets/441c36c1-a7a2-4019-9b49-f27e38d21a10" />
+  * `sudo nano /opt/zeek/share/zeek/site/local.zeek`
+    * <img width="1131" height="772" alt="{FAA0EEF9-928E-4C79-9E5D-C54F4B3A493C}" src="https://github.com/user-attachments/assets/52c7b668-9e41-4583-a246-3cfb6642ed8c" />
+  * `sudo nano /opt/zeek/etc/zeekctl.cfg`
+    * <img width="807" height="648" alt="{5C56B972-9471-41BC-998E-22FDB7A751CE}" src="https://github.com/user-attachments/assets/3b36d032-b4b4-4ccb-8d6b-42dab016356a" />
+* adjusting root's path
+  * `sudo su`
+  * `echo 'export PATH=$PATH:/opt/zeek/bin' >> /root/.profile`
+  * `source /root/.profile`
+  * `echo $PATH`
+    * <img width="1125" height="62" alt="{F38C06F3-B39A-4084-9E7B-D6BB9EA05620}" src="https://github.com/user-attachments/assets/b4da86ea-f275-4f73-8e9d-2dbd74729d1a" />
+
+***
+#### Troubleshooting
+* Although the lab instructions did mention this, it was worded extremely confusingly and deceptively: Basically, the FIRST network adapter for mgmt01/zeek should be connected to the DMZ and the second one should be connected to MGMT in order for connectivity to work.
