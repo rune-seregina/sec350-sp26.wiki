@@ -87,6 +87,9 @@ I want to be able to monitor network traffic that goes into the DMZ and detect t
   * <img width="566" height="417" alt="{3477A765-E37A-4BB4-A3B3-486FB0EF40D5}" src="https://github.com/user-attachments/assets/28f1e77d-b017-4551-862c-65cc581f2f86" />
 * Temp firewall rule for open internet
   * edge01 DMZ-to-WAN
+> [! NOTE]
+> Now that mgmt01 is now zeek (sad face), I want to make sure I don't leave internet access open. However, since mgmt01 is the only machine configured to push to GitHub, I've made my life easier by disabling this rule and re-enabling it any time I need to use zeek-rune for its mgmt01 properties.
+  * `set firewall ipv4 name DMZ-to-WAN rule 999 disable`
 ```
 set firewall ipv4 name DMZ-to-WAN rule 999 description "temp rule for zeek"
 set firewall ipv4 name DMZ-to-WAN rule 999 action accept
@@ -109,6 +112,7 @@ set firewall ipv4 name DMZ-to-WAN rule 40 action accept
 set firewall ipv4 name DMZ-to-WAN rule 40 destination port 123
 set firewall ipv4 name DMZ-to-WAN rule 40 protocol tcp
 ```
+* [Firewall Config](https://github.com/rune-seregina/sec350-sp26/blob/main/week11-fw-config/edge01-config-2.txt)
 ***
 #### NTP
 * Install and enable NTP
