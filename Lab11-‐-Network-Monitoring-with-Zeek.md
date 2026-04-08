@@ -87,7 +87,7 @@ I want to be able to monitor network traffic that goes into the DMZ and detect t
   * <img width="566" height="417" alt="{3477A765-E37A-4BB4-A3B3-486FB0EF40D5}" src="https://github.com/user-attachments/assets/28f1e77d-b017-4551-862c-65cc581f2f86" />
 * Temp firewall rule for open internet
   * edge01 DMZ-to-WAN
-> [! NOTE]
+> [!NOTE]
 > Now that mgmt01 is now zeek (sad face), I want to make sure I don't leave internet access open. However, since mgmt01 is the only machine configured to push to GitHub, I've made my life easier by disabling this rule and re-enabling it any time I need to use zeek-rune for its mgmt01 properties.
   * `set firewall ipv4 name DMZ-to-WAN rule 999 disable`
 ```
