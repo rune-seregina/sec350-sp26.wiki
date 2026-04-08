@@ -7,16 +7,17 @@
   * [mgmt01 --> zeek](#mgmt01----zeek)
   * [DNS and Firewall](#dns-and-firewall)
   * [NTP](#ntp)
-  * [Installing Zeek](#installing-zeek]
+  * [Installing Zeek](#installing-zeek)
   * [Zeek Local Logs](#zeek-local-logs)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
 ***
 #### Overview
+I want to be able to monitor network traffic that goes into the DMZ and detect threats. Zeek is a tool for network monitoring and threat hunting that I will be installing and configuring in my environment.
 ***
 #### IP Assignments
-* mgmt01-rune
+* zeek-rune
   * Management system
   * Ubuntu Linux
   * 172.16.150.10/24
@@ -167,8 +168,25 @@ sudo apt install zeek
     * <img width="700" height="484" alt="image" src="https://github.com/user-attachments/assets/4614b043-ca9b-407d-8041-361c3d10704e" />
   * `cat http.log | grep "172.16.50.3"
     * <img width="689" height="78" alt="image" src="https://github.com/user-attachments/assets/417cf8fc-b56e-4cce-a2d0-83db7ca1a659" />
+* Generate logs by monitoring network traffic from traveler
+  * `timeout 60 tcpdump -i eth0 -w /tmp/traveler_capture.pcap`
+  * `scp /tmp/traveler_capture.pcap rune@172.16.50.6:/home/rune/traveler_capture.pcap`
+  * `/opt/zeek/bin/zeek -C -r /home/rune/traveler_capture.pcap policy/tuning/json-logs.zeek`
+  * `cat http.log | grep 10.0.17.127`
+    * <img width="701" height="178" alt="image" src="https://github.com/user-attachments/assets/9cf80c8e-d03a-4674-9d82-f4238f4e9507" />
+  * `cat ssh.log | grep 10.0.17.127`
+    * <img width="870" height="120" alt="image" src="https://github.com/user-attachments/assets/a7bae50b-c252-4284-8f99-60c9dbf50be4" />
+* Generate RDP logs by monitoring network traffic from jump
+  * `timeout 60 tcpdump -i eth2 -w /tmp/rdp_capture.pcap port 3389`
+  * `scp /tmp/rdptraveler_capture.pcap rune@172.16.50.6:/home/rune/traveler_capture.pcap`
+  * `/opt/zeek/bin/zeek -C -r /home/rune/rdp_capture.pcap policy/tuning/json-logs.zeek`
+  * `cat rdp.log | grep 172.16.200.11`
+    * <img width="883" height="216" alt="image" src="https://github.com/user-attachments/assets/ee0ba5e0-4899-42c1-9d18-e99a61445425" />
 ***
 #### Troubleshooting
 * Although the lab instructions did mention this, it was worded extremely confusingly and deceptively: Basically, the FIRST network adapter for mgmt01/zeek should be connected to the DMZ and the second one should be connected to MGMT in order for connectivity to work.
+* Another thing the lab instructions confusingly did not mention was how Zeek generated logs. The initial lab instruction only told us to monitor port 53, but expected those logs to generate `http.log` when only DNS logs were present. I figured this out by doing more captures with different ports to generate the relevant logs.
+* Similar to above, the lab instructions told us to RDP from traveler to wks01. This made no sense, as traveler has no access to the LAN, and sa NAT rule for RDP to wks01 doesn't exist and would be insecure. In order to receive RDP logs I recreated my Ad hoc tunnel from a different lab to show RDP from traveler --> jump --> mgmt02.
 ***
 #### Reflection
+This lab would have been easy breezy if the lab instructions made more sense. I still am glad I got to touch Zeek, as it's very cool how it collects and sorts network traffic.
