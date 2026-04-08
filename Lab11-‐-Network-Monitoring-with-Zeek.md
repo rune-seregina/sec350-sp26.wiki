@@ -7,6 +7,8 @@
   * [mgmt01 --> zeek](#mgmt01----zeek)
   * [DNS and Firewall](#dns-and-firewall)
   * [NTP](#ntp)
+  * [Installing Zeek](#installing-zeek]
+  * [Zeek Local Logs](#zeek-local-logs)
 * Conclusion
   * [Troubleshooting](#troubleshooting)
   * [Reflection](#reflection)
@@ -149,6 +151,22 @@ sudo apt install zeek
   * `deploy`
   * `status`
   * <img width="604" height="548" alt="{30E99F73-08A8-47D0-A598-09EB0B54EDA8}" src="https://github.com/user-attachments/assets/48aa3ad3-952b-4e01-a957-f843db12c348" />
+***
+#### Zeek Local Logs
+* Generate logs by monitoring network traffic from wks01 
+  * edge01: `timeout 60 tcpdump -i eth2 -w /tmp/dns_capture.pcap port 53`
+  * `timeout 60 tcpdump -i eth2 -w /tmp/http_capture.pcap port 80`
+> [!NOTE]
+> This capture only looks for DNS (port 53) traffic, and will not create other log files such as HTTP. I made a new capture for port 80 and navigated to my nginx server to create http.log
+  * `scp /tmp/dns_capture.pcap rune@172.16.50.6:/home/rune/dns_capture.pcap`
+  * `scp /tmp/http_capture.pcap rune@172.16.50.6:/home/rune/http_capture.pcap`
+  * process on zeek: `/opt/zeek/bin/zeek -C -r /home/rune/dns_capture.pcap policy/tuning/json-logs.zeek`
+    * `/opt/zeek/bin/zeek -C -r /home/rune/http_capture.pcap policy/tuning/json-logs.zeek`
+* Looking through logs
+  * `cat dns.log | grep 172.16.150.50| grep google.com`
+    * <img width="700" height="484" alt="image" src="https://github.com/user-attachments/assets/4614b043-ca9b-407d-8041-361c3d10704e" />
+  * `cat http.log | grep "172.16.50.3"
+    * <img width="689" height="78" alt="image" src="https://github.com/user-attachments/assets/417cf8fc-b56e-4cce-a2d0-83db7ca1a659" />
 ***
 #### Troubleshooting
 * Although the lab instructions did mention this, it was worded extremely confusingly and deceptively: Basically, the FIRST network adapter for mgmt01/zeek should be connected to the DMZ and the second one should be connected to MGMT in order for connectivity to work.
