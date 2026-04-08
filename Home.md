@@ -12,3 +12,6 @@ Students will examine network-based threats, whether originating from the Intern
 * [Lab06 - Port Forwarding & Jump Boxes](https://github.com/rune-seregina/sec350-sp26/wiki/Lab06-%E2%80%90-Port-Forwarding-&-Jump-Boxes)
 * [Lab07 - Assessment Prep](https://github.com/rune-seregina/sec350-sp26/wiki/Lab07-%E2%80%90-Assessment-Prep)
 * [Assessment01](https://github.com/rune-seregina/sec350-sp26/wiki/Assessment01)
+* Lab09 - Ad hoc VPN with SSH
+* [Lab10 - Wazuh Windows Logging](https://github.com/rune-seregina/sec350-sp26/wiki/Lab10-%E2%80%90-Windows-Logging)
+* [Lab11 - Network Monitoring with Zeek](https://github.com/rune-seregina/sec350-sp26/wiki/Lab11-%E2%80%90-Network-Monitoring-with-Zeek)
