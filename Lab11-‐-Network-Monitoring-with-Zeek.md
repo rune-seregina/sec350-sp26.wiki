@@ -135,7 +135,7 @@ sudo apt install zeek
   * `sudo nano /opt/zeek/etc/networks.cfg`
     * <img width="796" height="319" alt="{6703391D-FA8C-48D4-8824-645D2F50162F}" src="https://github.com/user-attachments/assets/441c36c1-a7a2-4019-9b49-f27e38d21a10" />
   * `sudo nano /opt/zeek/share/zeek/site/local.zeek`
-    * <img width="1131" height="772" alt="{FAA0EEF9-928E-4C79-9E5D-C54F4B3A493C}" src="https://github.com/user-attachments/assets/52c7b668-9e41-4583-a246-3cfb6642ed8c" />
+    * <img width="885" height="754" alt="{D5D8737E-F3B7-4414-8DD2-53286DF4D25C}" src="https://github.com/user-attachments/assets/8851de0d-e86c-42a9-9be2-3397f245480e" />
   * `sudo nano /opt/zeek/etc/zeekctl.cfg`
     * <img width="807" height="648" alt="{5C56B972-9471-41BC-998E-22FDB7A751CE}" src="https://github.com/user-attachments/assets/3b36d032-b4b4-4ccb-8d6b-42dab016356a" />
 * adjusting root's path
@@ -144,7 +144,13 @@ sudo apt install zeek
   * `source /root/.profile`
   * `echo $PATH`
     * <img width="1125" height="62" alt="{F38C06F3-B39A-4084-9E7B-D6BB9EA05620}" src="https://github.com/user-attachments/assets/b4da86ea-f275-4f73-8e9d-2dbd74729d1a" />
-
+* deploy
+  * `zeekctl`
+  * `deploy`
+  * `status`
+  * <img width="604" height="548" alt="{30E99F73-08A8-47D0-A598-09EB0B54EDA8}" src="https://github.com/user-attachments/assets/48aa3ad3-952b-4e01-a957-f843db12c348" />
 ***
 #### Troubleshooting
 * Although the lab instructions did mention this, it was worded extremely confusingly and deceptively: Basically, the FIRST network adapter for mgmt01/zeek should be connected to the DMZ and the second one should be connected to MGMT in order for connectivity to work.
+***
+#### Reflection
