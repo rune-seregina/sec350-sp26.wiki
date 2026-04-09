@@ -18,10 +18,12 @@ I want to be able to monitor network traffic that goes into the DMZ and detect t
 ***
 #### IP Assignments
 * zeek-rune
-  * Management system
+  * Networking Monitoring Service
   * Ubuntu Linux
-  * 172.16.150.10/24
-  * Gateway: 172.16.150.2/24 (edge01 LAN gateway)
+  * 172.16.50.6/29 (DMZ)
+  * 172.16.200.13/28 (MGMT)
+  * Gateway: 172.16.50.2/29 (edge01 DMZ gateway)
+  * MGMT (eth1): 172.16.200.2/28
 * wks01-rune
   * Windows typical client VM 
   * Windows 10
