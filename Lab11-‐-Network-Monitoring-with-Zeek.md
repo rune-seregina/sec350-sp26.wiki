@@ -70,7 +70,7 @@ I want to be able to monitor network traffic that goes into the DMZ and detect t
   * Gateway: 172.16.150.2 (edge01 LAN address)
 ***
 #### Network Diagram
-* <img width="615" height="511" alt="{85160407-74BA-4E71-AE56-CF7E0B6E2CFE}" src="https://github.com/user-attachments/assets/04da45ed-cd61-4b6e-a1cc-e08d48b876b4" />
+* <img width="979" height="729" alt="{1FBF9AB7-3936-4EB3-90CB-9EE966F56B42}" src="https://github.com/user-attachments/assets/d4af3b11-2679-4b9c-92cb-3291556408ee" />
 ***
 #### mgmt01 --> zeek
 * New mgmt01 routing:
